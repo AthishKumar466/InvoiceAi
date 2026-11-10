@@ -1,0 +1,226 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* The product is light-first. Without this, shadcn's dark: styles would follow the
+   visitor's operating system and leave the interface half dark. */
+@custom-variant dark (&:is(.dark *));
+
+/* Design tokens. Every colour, radius and shadow in the app comes from here. */
+:root {
+  /* Surfaces */
+  --canvas: #f7f7f4;
+  --surface: #ffffff;
+  --surface-muted: #fbfbf9;
+  --sunken: #f1f1ec;
+
+  /* Text */
+  --ink: #0f1c2e;
+  --ink-2: #3a4757;
+  --ink-3: #5f6b7a;
+  --ink-4: #8b95a2;
+
+  /* Lines */
+  --line: #e7e7e1;
+  --line-strong: #d7d7cf;
+
+  /* Accent */
+  --accent-blue: #2b55d9;
+  --accent-blue-hover: #2348bd;
+  --accent-soft: #eef2fd;
+  --accent-line: #cfdbf8;
+  --accent-ink: #1f3fa6;
+
+  /* Status: marks validated for colour vision deficiency and contrast */
+  --success: #0f7b55;
+  --success-soft: #e9f5ef;
+  --success-line: #c3e4d4;
+  --success-ink: #0b5f41;
+  --warning: #c98512;
+  --warning-soft: #fcf4e4;
+  --warning-line: #f1dfb9;
+  --warning-ink: #855407;
+  --danger: #b83a32;
+  --danger-soft: #fbeeec;
+  --danger-line: #f2d2ce;
+  --danger-ink: #952b24;
+
+  /* shadcn/ui names, mapped onto the tokens above */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--accent-blue);
+  --primary-foreground: #ffffff;
+  --secondary: var(--sunken);
+  --secondary-foreground: var(--ink);
+  --muted: var(--sunken);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--sunken);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--accent-blue);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-2xs: 11px;
+  --text-2xs--line-height: 15px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 19px;
+  --text-base: 14px;
+  --text-base--line-height: 21px;
+  --text-lg: 16px;
+  --text-lg--line-height: 23px;
+  --text-xl: 18px;
+  --text-xl--line-height: 25px;
+  --text-2xl: 22px;
+  --text-2xl--line-height: 29px;
+  --text-3xl: 26px;
+  --text-3xl--line-height: 32px;
+
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  --shadow-xs: 0 1px 1px rgb(15 28 46 / 0.03);
+  --shadow-sm: 0 1px 2px rgb(15 28 46 / 0.05);
+  --shadow-md: 0 4px 14px rgb(15 28 46 / 0.07), 0 1px 3px rgb(15 28 46 / 0.05);
+  --shadow-lg: 0 16px 40px rgb(15 28 46 / 0.13), 0 3px 8px rgb(15 28 46 / 0.06);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-blue: var(--accent-blue);
+  --color-blue-hover: var(--accent-blue-hover);
+  --color-blue-soft: var(--accent-soft);
+  --color-blue-line: var(--accent-line);
+  --color-blue-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-line: var(--success-line);
+  --color-success-ink: var(--success-ink);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-line: var(--warning-line);
+  --color-warning-ink: var(--warning-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-danger-ink: var(--danger-ink);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-pulse-ring: pulse-ring 1.5s var(--ease-out) infinite;
+  --animate-flash: flash 1.1s var(--ease-out);
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.85); opacity: 0.6; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+@keyframes flash {
+  0% { box-shadow: 0 0 0 0 rgb(43 85 217 / 0.45); }
+  100% { box-shadow: 0 0 0 10px rgb(43 85 217 / 0); }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 21px;
+    font-feature-settings: "ss01" on, "cv11" on;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.012em;
+  }
+}
+
+@layer utilities {
+  /* Numbers that must line up in columns */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--sunken) 25%, #f8f8f5 50%, var(--sunken) 75%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+    border-radius: var(--radius-sm);
+  }
+
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

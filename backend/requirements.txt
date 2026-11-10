@@ -1,0 +1,27 @@
+# Web
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.12
+httpx>=0.27
+
+# Data
+sqlalchemy>=2.0.36
+pydantic>=2.9
+pydantic-settings>=2.6
+psycopg[binary]>=3.2
+
+# Documents
+pymupdf>=1.25
+pytesseract>=0.3.13
+pillow>=11.0
+reportlab>=4.2
+faker>=30.0
+
+# Matching
+rapidfuzz>=3.10
+
+# AI
+google-genai>=3.0
+
+# OCR preprocessing
+numpy>=2.0

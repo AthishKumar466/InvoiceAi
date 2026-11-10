@@ -1,0 +1,1315 @@
+[
+  {
+    "key": "S01",
+    "group": "seed",
+    "file": "invoices/seed/brightline_may.pdf",
+    "title": "Partial billing of a PO",
+    "vendor_id": "VEN-001",
+    "vendor_name_on_document": "Brightline Office Supplies Pvt. Ltd.",
+    "invoice_number": "BL/2026-27/0118",
+    "invoice_date": "2026-05-06",
+    "due_date": "2026-06-05",
+    "po_reference": "PO-2026-0101",
+    "currency": "INR",
+    "layout": "classic",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "BL-PAP-A4",
+        "description": "A4 copier paper 75 GSM, ream of 500",
+        "quantity": "300",
+        "unit_price": "285.00",
+        "amount": "85500.00"
+      },
+      {
+        "sku": "BL-PEN-BLU",
+        "description": "Ball pens, blue, box of 50",
+        "quantity": "40",
+        "unit_price": "410.00",
+        "amount": "16400.00"
+      }
+    ],
+    "subtotal": "101900.00",
+    "tax": "18342.00",
+    "total": "120242.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "Two of four PO lines billed, all matching."
+  },
+  {
+    "key": "S02",
+    "group": "seed",
+    "file": "invoices/seed/northgate_may.pdf",
+    "title": "Clean hardware invoice",
+    "vendor_id": "VEN-002",
+    "vendor_name_on_document": "Northgate IT Solutions Pvt. Ltd.",
+    "invoice_number": "NG-INV-20188",
+    "invoice_date": "2026-05-19",
+    "due_date": "2026-07-03",
+    "po_reference": "PO-2026-0102",
+    "currency": "INR",
+    "layout": "modern",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "NG-LAP-14",
+        "description": "Business laptop, 14 inch, 16 GB RAM",
+        "quantity": "8",
+        "unit_price": "68500.00",
+        "amount": "548000.00"
+      },
+      {
+        "sku": "NG-DOCK-U",
+        "description": "USB-C docking station",
+        "quantity": "8",
+        "unit_price": "7200.00",
+        "amount": "57600.00"
+      }
+    ],
+    "subtotal": "605600.00",
+    "tax": "109008.00",
+    "total": "714608.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "Laptops and docks billed, all matching."
+  },
+  {
+    "key": "S03",
+    "group": "seed",
+    "file": "invoices/seed/saffron_june.pdf",
+    "title": "Clean freight invoice",
+    "vendor_id": "VEN-003",
+    "vendor_name_on_document": "Saffron Freight & Logistics LLP",
+    "invoice_number": "SFL2627-0041",
+    "invoice_date": "2026-06-02",
+    "due_date": "2026-07-02",
+    "po_reference": "PO-2026-0103",
+    "currency": "INR",
+    "layout": "compact",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "SF-FTL-BM",
+        "description": "Full truck load, Bengaluru to Mumbai",
+        "quantity": "5",
+        "unit_price": "61000.00",
+        "amount": "305000.00"
+      },
+      {
+        "sku": "SF-WH-PAL",
+        "description": "Warehouse handling, per pallet",
+        "quantity": "120",
+        "unit_price": "350.00",
+        "amount": "42000.00"
+      },
+      {
+        "sku": "SF-INS-TR",
+        "description": "Transit insurance, per consignment",
+        "quantity": "5",
+        "unit_price": "1800.00",
+        "amount": "9000.00"
+      }
+    ],
+    "subtotal": "356000.00",
+    "tax": "64080.00",
+    "total": "420080.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "All lines match."
+  },
+  {
+    "key": "S04",
+    "group": "seed",
+    "file": "invoices/seed/cobalt_june.pdf",
+    "title": "US vendor in USD",
+    "vendor_id": "VEN-004",
+    "vendor_name_on_document": "Cobalt Cloud Services Inc.",
+    "invoice_number": "INV-100317",
+    "invoice_date": "2026-06-10",
+    "due_date": "2026-07-10",
+    "po_reference": "PO-2026-0104",
+    "currency": "USD",
+    "layout": "us_style",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "CC-CMP-STD",
+        "description": "Cloud compute, standard tier, monthly",
+        "quantity": "3",
+        "unit_price": "4800.00",
+        "amount": "14400.00"
+      },
+      {
+        "sku": "CC-DB-MGD",
+        "description": "Managed database cluster, monthly",
+        "quantity": "3",
+        "unit_price": "1450.00",
+        "amount": "4350.00"
+      },
+      {
+        "sku": "CC-SUP-BUS",
+        "description": "Business support plan, monthly",
+        "quantity": "3",
+        "unit_price": "650.00",
+        "amount": "1950.00"
+      }
+    ],
+    "subtotal": "20700.00",
+    "tax": "0.00",
+    "total": "20700.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "US layout, mm/dd/yyyy dates and USD, with a second page of terms."
+  },
+  {
+    "key": "S05",
+    "group": "seed",
+    "file": "invoices/seed/evergreen_june.pdf",
+    "title": "Split PO, first half",
+    "vendor_id": "VEN-005",
+    "vendor_name_on_document": "Evergreen Facility Management Pvt. Ltd.",
+    "invoice_number": "EFM/BLR/0931",
+    "invoice_date": "2026-07-01",
+    "due_date": "2026-07-16",
+    "po_reference": "PO-2026-0105",
+    "currency": "INR",
+    "layout": "classic",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "EF-HK-MTH",
+        "description": "Housekeeping services, monthly",
+        "quantity": "3",
+        "unit_price": "86000.00",
+        "amount": "258000.00"
+      },
+      {
+        "sku": "EF-PC-MTH",
+        "description": "Pest control services, monthly",
+        "quantity": "3",
+        "unit_price": "12500.00",
+        "amount": "37500.00"
+      },
+      {
+        "sku": "EF-SEC-MTH",
+        "description": "Security guard services, monthly",
+        "quantity": "3",
+        "unit_price": "142000.00",
+        "amount": "426000.00"
+      }
+    ],
+    "subtotal": "721500.00",
+    "tax": "129870.00",
+    "total": "851370.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "Three of six months billed on a split PO."
+  },
+  {
+    "key": "S06",
+    "group": "seed",
+    "file": "invoices/seed/evergreen_consolidated.pdf",
+    "title": "Bundled single-line invoice",
+    "vendor_id": "VEN-005",
+    "vendor_name_on_document": "Evergreen Facility Management Pvt. Ltd.",
+    "invoice_number": "EFM/BLR/1012",
+    "invoice_date": "2026-10-02",
+    "due_date": "2026-10-17",
+    "po_reference": "PO-2026-0105",
+    "currency": "INR",
+    "layout": "classic",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": null,
+        "description": "Consolidated facility services, August to October 2026, as per PO",
+        "quantity": "1",
+        "unit_price": "721500.00",
+        "amount": "721500.00"
+      }
+    ],
+    "subtotal": "721500.00",
+    "tax": "129870.00",
+    "total": "851370.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "One lump-sum line that ties exactly to the PO's remaining balance."
+  },
+  {
+    "key": "S07",
+    "group": "seed",
+    "file": "invoices/seed/helix_july.pdf",
+    "title": "Trade invoice with HSN column",
+    "vendor_id": "VEN-006",
+    "vendor_name_on_document": "Helix Packaging Industries",
+    "invoice_number": "HPI-26-214",
+    "invoice_date": "2026-07-08",
+    "due_date": "2026-08-07",
+    "po_reference": "PO-2026-0106",
+    "currency": "INR",
+    "layout": "compact",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "HX-CB-5PLY",
+        "description": "Corrugated box, 5 ply, 18 x 12 x 10 in",
+        "quantity": "3000",
+        "unit_price": "38.50",
+        "amount": "115500.00"
+      },
+      {
+        "sku": "HX-SF-STR",
+        "description": "Stretch film roll, 500 mm",
+        "quantity": "90",
+        "unit_price": "485.00",
+        "amount": "43650.00"
+      },
+      {
+        "sku": "HX-TP-CLR",
+        "description": "Packing tape, clear, 48 mm",
+        "quantity": "500",
+        "unit_price": "52.00",
+        "amount": "26000.00"
+      }
+    ],
+    "subtotal": "185150.00",
+    "tax": "33327.00",
+    "total": "218477.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "Compact layout with an HSN column and Indian number format."
+  },
+  {
+    "key": "S08",
+    "group": "seed",
+    "file": "invoices/seed/lumen_july.pdf",
+    "title": "Tax-inclusive pricing",
+    "vendor_id": "VEN-007",
+    "vendor_name_on_document": "Lumen Creative Studio LLP",
+    "invoice_number": "LUMEN-0163",
+    "invoice_date": "2026-07-21",
+    "due_date": "2026-08-20",
+    "po_reference": "PO-2026-0107",
+    "currency": "INR",
+    "layout": "inclusive",
+    "tax_inclusive": true,
+    "line_items": [
+      {
+        "sku": "LM-CMP-FES",
+        "description": "Festive campaign creative, full set",
+        "quantity": "1",
+        "unit_price": "289100.00",
+        "amount": "289100.00"
+      },
+      {
+        "sku": "LM-PHO-DAY",
+        "description": "Product photography, per day",
+        "quantity": "3",
+        "unit_price": "56640.00",
+        "amount": "169920.00"
+      }
+    ],
+    "subtotal": "459020.00",
+    "tax": "70020.00",
+    "total": "459020.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "Prices include GST, so net values are derived before comparing to the PO."
+  },
+  {
+    "key": "S09",
+    "group": "seed",
+    "file": "invoices/seed/alpenwerk_august.pdf",
+    "title": "European number format",
+    "vendor_id": "VEN-008",
+    "vendor_name_on_document": "Alpenwerk Industrial Tools GmbH",
+    "invoice_number": "RE-2026-3312",
+    "invoice_date": "2026-08-04",
+    "due_date": "2026-09-18",
+    "po_reference": "PO-2026-0108",
+    "currency": "EUR",
+    "layout": "eu_style",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "AW-SS-32",
+        "description": "Socket set, 32 pieces",
+        "quantity": "30",
+        "unit_price": "142.00",
+        "amount": "4260.00"
+      },
+      {
+        "sku": "AW-MM-PRO",
+        "description": "Industrial multimeter",
+        "quantity": "12",
+        "unit_price": "228.00",
+        "amount": "2736.00"
+      },
+      {
+        "sku": "AW-DC-150",
+        "description": "Digital caliper, 150 mm",
+        "quantity": "25",
+        "unit_price": "96.00",
+        "amount": "2400.00"
+      }
+    ],
+    "subtotal": "9396.00",
+    "tax": "0.00",
+    "total": "9396.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "dd.mm.yyyy dates, 1.234,56 number format, EUR, reverse charge."
+  },
+  {
+    "key": "S10",
+    "group": "seed",
+    "file": "invoices/seed/brightline_august.pdf",
+    "title": "Clean office supplies invoice",
+    "vendor_id": "VEN-001",
+    "vendor_name_on_document": "Brightline Office Supplies Pvt. Ltd.",
+    "invoice_number": "BL/2026-27/0355",
+    "invoice_date": "2026-08-18",
+    "due_date": "2026-09-17",
+    "po_reference": "PO-2026-0109",
+    "currency": "INR",
+    "layout": "classic",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "BL-TON-26A",
+        "description": "Laser toner cartridge, black",
+        "quantity": "24",
+        "unit_price": "4250.00",
+        "amount": "102000.00"
+      },
+      {
+        "sku": "BL-NTB-200",
+        "description": "Spiral notebook, 200 pages",
+        "quantity": "400",
+        "unit_price": "95.00",
+        "amount": "38000.00"
+      },
+      {
+        "sku": "BL-WBD-46",
+        "description": "Magnetic whiteboard, 4 x 6 ft",
+        "quantity": "6",
+        "unit_price": "5900.00",
+        "amount": "35400.00"
+      }
+    ],
+    "subtotal": "175400.00",
+    "tax": "31572.00",
+    "total": "206972.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "All lines match."
+  },
+  {
+    "key": "S11",
+    "group": "seed",
+    "file": "invoices/seed/brightline_august_a.pdf",
+    "title": "Possible duplicate",
+    "vendor_id": "VEN-001",
+    "vendor_name_on_document": "Brightline Office Supplies Pvt. Ltd.",
+    "invoice_number": "BL/2026-27/0355-A",
+    "invoice_date": "2026-08-18",
+    "due_date": "2026-09-17",
+    "po_reference": "PO-2026-0109",
+    "currency": "INR",
+    "layout": "classic",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "BL-TON-26A",
+        "description": "Laser toner cartridge, black",
+        "quantity": "24",
+        "unit_price": "4250.00",
+        "amount": "102000.00"
+      },
+      {
+        "sku": "BL-NTB-200",
+        "description": "Spiral notebook, 200 pages",
+        "quantity": "400",
+        "unit_price": "95.00",
+        "amount": "38000.00"
+      },
+      {
+        "sku": "BL-WBD-46",
+        "description": "Magnetic whiteboard, 4 x 6 ft",
+        "quantity": "6",
+        "unit_price": "5900.00",
+        "amount": "35400.00"
+      }
+    ],
+    "subtotal": "175400.00",
+    "tax": "31572.00",
+    "total": "206972.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [
+      "S10"
+    ],
+    "days_to_submit": 4,
+    "expected_outcome": "NEEDS_REVIEW",
+    "expected_reason": "Same vendor, date and amount as S10 under a near-identical number. The quantities also exceed what S10 left on the PO."
+  },
+  {
+    "key": "S12",
+    "group": "seed",
+    "file": "invoices/seed/saffron_june_reissued.pdf",
+    "title": "Reissued duplicate, different file",
+    "vendor_id": "VEN-003",
+    "vendor_name_on_document": "Saffron Freight & Logistics LLP",
+    "invoice_number": "SFL2627-0041",
+    "invoice_date": "2026-06-02",
+    "due_date": "2026-07-02",
+    "po_reference": "PO-2026-0103",
+    "currency": "INR",
+    "layout": "compact",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "SF-FTL-BM",
+        "description": "Full truck load, Bengaluru to Mumbai",
+        "quantity": "5",
+        "unit_price": "61000.00",
+        "amount": "305000.00"
+      },
+      {
+        "sku": "SF-WH-PAL",
+        "description": "Warehouse handling, per pallet",
+        "quantity": "120",
+        "unit_price": "350.00",
+        "amount": "42000.00"
+      },
+      {
+        "sku": "SF-INS-TR",
+        "description": "Transit insurance, per consignment",
+        "quantity": "5",
+        "unit_price": "1800.00",
+        "amount": "9000.00"
+      }
+    ],
+    "subtotal": "356000.00",
+    "tax": "64080.00",
+    "total": "420080.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [
+      "S03"
+    ],
+    "days_to_submit": 11,
+    "expected_outcome": "REJECTED",
+    "expected_reason": "A new file with a different hash, but the same vendor, number, date and amount as S03."
+  },
+  {
+    "key": "S13",
+    "group": "seed",
+    "file": "invoices/seed/brightline_supply_september.pdf",
+    "title": "Lookalike vendor",
+    "vendor_id": "VEN-001",
+    "vendor_name_on_document": "Brightline Office Supply Pvt. Ltd.",
+    "invoice_number": "BSP-7781",
+    "invoice_date": "2026-09-08",
+    "due_date": "2026-10-08",
+    "po_reference": "PO-2026-0109",
+    "currency": "INR",
+    "layout": "classic",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "BL-WBD-46",
+        "description": "Magnetic whiteboard, 4 x 6 ft",
+        "quantity": "2",
+        "unit_price": "5900.00",
+        "amount": "11800.00"
+      }
+    ],
+    "subtotal": "11800.00",
+    "tax": "2124.00",
+    "total": "13924.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "NEEDS_REVIEW",
+    "expected_reason": "A similar name with an unknown tax ID. Never approved on name similarity."
+  },
+  {
+    "key": "S14",
+    "group": "seed",
+    "file": "invoices/seed/northgate_no_po.pdf",
+    "title": "Implied PO",
+    "vendor_id": "VEN-002",
+    "vendor_name_on_document": "Northgate IT Solutions Pvt. Ltd.",
+    "invoice_number": "NG-INV-20544",
+    "invoice_date": "2026-09-15",
+    "due_date": "2026-10-30",
+    "po_reference": null,
+    "currency": "INR",
+    "layout": "modern",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "NG-SW-24P",
+        "description": "24 port managed network switch",
+        "quantity": "6",
+        "unit_price": "38000.00",
+        "amount": "228000.00"
+      },
+      {
+        "sku": "NG-INST-D",
+        "description": "Network installation, per day",
+        "quantity": "5",
+        "unit_price": "16500.00",
+        "amount": "82500.00"
+      },
+      {
+        "sku": "NG-SUP-3Y",
+        "description": "On-site support, 3 years",
+        "quantity": "6",
+        "unit_price": "4800.00",
+        "amount": "28800.00"
+      }
+    ],
+    "subtotal": "339300.00",
+    "tax": "61074.00",
+    "total": "400374.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "NEEDS_REVIEW",
+    "expected_reason": "No PO reference, but the lines match one open PO. It is suggested, not assumed."
+  },
+  {
+    "key": "S15",
+    "group": "seed",
+    "file": "invoices/seed/brightline_usd.pdf",
+    "title": "Currency mismatch",
+    "vendor_id": "VEN-001",
+    "vendor_name_on_document": "Brightline Office Supplies Pvt. Ltd.",
+    "invoice_number": "BL/2026-27/0471",
+    "invoice_date": "2026-09-21",
+    "due_date": "2026-10-21",
+    "po_reference": "PO-2026-0101",
+    "currency": "USD",
+    "layout": "us_style",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "BL-FLD-LEV",
+        "description": "Lever arch file, A4",
+        "quantity": "150",
+        "unit_price": "145.00",
+        "amount": "21750.00"
+      },
+      {
+        "sku": "BL-STP-HD",
+        "description": "Heavy duty stapler",
+        "quantity": "25",
+        "unit_price": "680.00",
+        "amount": "17000.00"
+      }
+    ],
+    "subtotal": "38750.00",
+    "tax": "0.00",
+    "total": "38750.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "NEEDS_REVIEW",
+    "expected_reason": "Billed in USD against an INR PO, and USD is not permitted for this vendor."
+  },
+  {
+    "key": "S16",
+    "group": "seed",
+    "file": "invoices/seed/saffron_lapsed_po.pdf",
+    "title": "PO validity lapsed",
+    "vendor_id": "VEN-003",
+    "vendor_name_on_document": "Saffron Freight & Logistics LLP",
+    "invoice_number": "SFL2627-0127",
+    "invoice_date": "2026-10-09",
+    "due_date": "2026-11-08",
+    "po_reference": "PO-2026-0111",
+    "currency": "INR",
+    "layout": "compact",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "SF-FTL-BC",
+        "description": "Full truck load, Bengaluru to Chennai",
+        "quantity": "8",
+        "unit_price": "28000.00",
+        "amount": "224000.00"
+      },
+      {
+        "sku": "SF-LTL-KG",
+        "description": "Part load freight, per 100 kg",
+        "quantity": "60",
+        "unit_price": "920.00",
+        "amount": "55200.00"
+      },
+      {
+        "sku": "SF-WH-PAL",
+        "description": "Warehouse handling, per pallet",
+        "quantity": "90",
+        "unit_price": "350.00",
+        "amount": "31500.00"
+      }
+    ],
+    "subtotal": "310700.00",
+    "tax": "55926.00",
+    "total": "366626.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "NEEDS_REVIEW",
+    "expected_reason": "Invoice date falls after the PO's validity ended on 30 September 2026."
+  },
+  {
+    "key": "S17",
+    "group": "seed",
+    "file": "invoices/seed/redwood_october.pdf",
+    "title": "Vendor onboarding incomplete",
+    "vendor_id": "VEN-009",
+    "vendor_name_on_document": "Redwood Catering Services",
+    "invoice_number": "RCS-118",
+    "invoice_date": "2026-10-13",
+    "due_date": "2026-11-12",
+    "po_reference": "PO-2026-0112",
+    "currency": "INR",
+    "layout": "modern",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "RW-LUN-PL",
+        "description": "Corporate lunch, per plate",
+        "quantity": "400",
+        "unit_price": "320.00",
+        "amount": "128000.00"
+      },
+      {
+        "sku": "RW-TEA-SV",
+        "description": "Tea and snacks service, per day",
+        "quantity": "2",
+        "unit_price": "4500.00",
+        "amount": "9000.00"
+      }
+    ],
+    "subtotal": "137000.00",
+    "tax": "6850.00",
+    "total": "143850.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "NEEDS_REVIEW",
+    "expected_reason": "The vendor is pending onboarding, so it cannot be auto-approved."
+  },
+  {
+    "key": "S18",
+    "group": "seed",
+    "file": "invoices/seed/orchid_october.pdf",
+    "title": "Blocked vendor",
+    "vendor_id": "VEN-010",
+    "vendor_name_on_document": "Orchid General Trading Co.",
+    "invoice_number": "OGT/771",
+    "invoice_date": "2026-10-15",
+    "due_date": "2026-11-14",
+    "po_reference": "PO-2026-0113",
+    "currency": "INR",
+    "layout": "classic",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "OG-MIX-LOT",
+        "description": "Mixed general merchandise lot",
+        "quantity": "2",
+        "unit_price": "96000.00",
+        "amount": "192000.00"
+      },
+      {
+        "sku": "OG-FRT-LOT",
+        "description": "Freight charges, per lot",
+        "quantity": "2",
+        "unit_price": "7500.00",
+        "amount": "15000.00"
+      }
+    ],
+    "subtotal": "207000.00",
+    "tax": "37260.00",
+    "total": "244260.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "REJECTED",
+    "expected_reason": "Vendor is blocked by compliance and matched on tax ID, so this is a confirmed violation."
+  },
+  {
+    "key": "S19",
+    "group": "seed",
+    "file": "invoices/seed/helix_october_scan.pdf",
+    "title": "Scanned invoice in small print",
+    "vendor_id": "VEN-006",
+    "vendor_name_on_document": "Helix Packaging Industries",
+    "invoice_number": "HPI-26-302",
+    "invoice_date": "2026-10-20",
+    "due_date": "2026-11-19",
+    "po_reference": "PO-2026-0106",
+    "currency": "INR",
+    "layout": "compact",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "HX-PL-EUR",
+        "description": "Wooden pallet, heat treated",
+        "quantity": "60",
+        "unit_price": "1150.00",
+        "amount": "69000.00"
+      }
+    ],
+    "subtotal": "69000.00",
+    "tax": "12420.00",
+    "total": "81420.00",
+    "scanned": true,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "NEEDS_REVIEW",
+    "expected_reason": "Image-only PDF. The small-print invoice number is read correctly, but at low OCR confidence, and unlike a tax ID or PO number nothing can corroborate it."
+  },
+  {
+    "key": "S20",
+    "group": "seed",
+    "file": "invoices/seed/northgate_october.pdf",
+    "title": "Later invoice on an open PO",
+    "vendor_id": "VEN-002",
+    "vendor_name_on_document": "Northgate IT Solutions Pvt. Ltd.",
+    "invoice_number": "NG-INV-20601",
+    "invoice_date": "2026-10-22",
+    "due_date": "2026-12-06",
+    "po_reference": "PO-2026-0102",
+    "currency": "INR",
+    "layout": "modern",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "NG-MON-27",
+        "description": "27 inch QHD monitor",
+        "quantity": "8",
+        "unit_price": "21500.00",
+        "amount": "172000.00"
+      }
+    ],
+    "subtotal": "172000.00",
+    "tax": "30960.00",
+    "total": "202960.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [
+      "S02"
+    ],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "Monitors billed five months after the laptops on the same PO. Not a duplicate."
+  },
+  {
+    "key": "D01",
+    "group": "demo",
+    "file": "invoices/demo/01_happy_path_brightline.pdf",
+    "title": "Happy path",
+    "vendor_id": "VEN-001",
+    "vendor_name_on_document": "Brightline Office Supplies Pvt. Ltd.",
+    "invoice_number": "BL/2026-27/0612",
+    "invoice_date": "2026-10-28",
+    "due_date": "2026-11-27",
+    "po_reference": "PO-2026-0201",
+    "currency": "INR",
+    "layout": "classic",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "BL-PAP-A4",
+        "description": "A4 copier paper 75 GSM, ream of 500",
+        "quantity": "200",
+        "unit_price": "285.00",
+        "amount": "57000.00"
+      },
+      {
+        "sku": "BL-TON-26A",
+        "description": "Laser toner cartridge, black",
+        "quantity": "12",
+        "unit_price": "4250.00",
+        "amount": "51000.00"
+      },
+      {
+        "sku": "BL-NTB-200",
+        "description": "Spiral notebook, 200 pages",
+        "quantity": "300",
+        "unit_price": "95.00",
+        "amount": "28500.00"
+      }
+    ],
+    "subtotal": "136500.00",
+    "tax": "24570.00",
+    "total": "161070.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "Every line matches the PO and every check passes."
+  },
+  {
+    "key": "D02",
+    "group": "demo",
+    "file": "invoices/demo/02_duplicate_renamed_copy.pdf",
+    "title": "Duplicate with a new filename",
+    "vendor_id": "VEN-001",
+    "vendor_name_on_document": "Brightline Office Supplies Pvt. Ltd.",
+    "invoice_number": "BL/2026-27/0612",
+    "invoice_date": "2026-10-28",
+    "due_date": "2026-11-27",
+    "po_reference": "PO-2026-0201",
+    "currency": "INR",
+    "layout": "classic",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "BL-PAP-A4",
+        "description": "A4 copier paper 75 GSM, ream of 500",
+        "quantity": "200",
+        "unit_price": "285.00",
+        "amount": "57000.00"
+      },
+      {
+        "sku": "BL-TON-26A",
+        "description": "Laser toner cartridge, black",
+        "quantity": "12",
+        "unit_price": "4250.00",
+        "amount": "51000.00"
+      },
+      {
+        "sku": "BL-NTB-200",
+        "description": "Spiral notebook, 200 pages",
+        "quantity": "300",
+        "unit_price": "95.00",
+        "amount": "28500.00"
+      }
+    ],
+    "subtotal": "136500.00",
+    "tax": "24570.00",
+    "total": "161070.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": "D01",
+    "upload_after": [
+      "D01"
+    ],
+    "days_to_submit": 2,
+    "expected_outcome": "REJECTED",
+    "expected_reason": "Byte-identical to invoice 01. The filename change does not matter."
+  },
+  {
+    "key": "D03",
+    "group": "demo",
+    "file": "invoices/demo/03_partial_po_match_helix.pdf",
+    "title": "Partial PO match",
+    "vendor_id": "VEN-006",
+    "vendor_name_on_document": "Helix Packaging Industries",
+    "invoice_number": "HPI-26-318",
+    "invoice_date": "2026-10-27",
+    "due_date": "2026-11-26",
+    "po_reference": "PO-2026-0202",
+    "currency": "INR",
+    "layout": "compact",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "HX-CB-5PLY",
+        "description": "Corrugated box, 5 ply, 18 x 12 x 10 in",
+        "quantity": "1000",
+        "unit_price": "38.50",
+        "amount": "38500.00"
+      },
+      {
+        "sku": "HX-BW-ROLL",
+        "description": "Bubble wrap roll, 100 m",
+        "quantity": "60",
+        "unit_price": "640.00",
+        "amount": "38400.00"
+      },
+      {
+        "sku": "HX-SLV-CUS",
+        "description": "Custom printed sleeves, 2 colour",
+        "quantity": "5000",
+        "unit_price": "6.40",
+        "amount": "32000.00"
+      }
+    ],
+    "subtotal": "108900.00",
+    "tax": "19602.00",
+    "total": "128502.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "NEEDS_REVIEW",
+    "expected_reason": "Two lines match the PO. A third line was never ordered."
+  },
+  {
+    "key": "D04",
+    "group": "demo",
+    "file": "invoices/demo/04_over_tolerance_northgate.pdf",
+    "title": "Price above tolerance",
+    "vendor_id": "VEN-002",
+    "vendor_name_on_document": "Northgate IT Solutions Pvt. Ltd.",
+    "invoice_number": "NG-INV-20688",
+    "invoice_date": "2026-10-29",
+    "due_date": "2026-12-13",
+    "po_reference": "PO-2026-0203",
+    "currency": "INR",
+    "layout": "modern",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "NG-LAP-14",
+        "description": "Business laptop, 14 inch, 16 GB RAM",
+        "quantity": "10",
+        "unit_price": "72952.50",
+        "amount": "729525.00"
+      },
+      {
+        "sku": "NG-DOCK-U",
+        "description": "USB-C docking station",
+        "quantity": "10",
+        "unit_price": "7200.00",
+        "amount": "72000.00"
+      }
+    ],
+    "subtotal": "801525.00",
+    "tax": "144274.50",
+    "total": "945799.50",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "NEEDS_REVIEW",
+    "expected_reason": "Laptop unit price is 6.5% above the PO, against a 2% tolerance."
+  },
+  {
+    "key": "D05",
+    "group": "demo",
+    "file": "invoices/demo/05_within_tolerance_saffron.pdf",
+    "title": "Price within tolerance",
+    "vendor_id": "VEN-003",
+    "vendor_name_on_document": "Saffron Freight & Logistics LLP",
+    "invoice_number": "SFL2627-0133",
+    "invoice_date": "2026-10-30",
+    "due_date": "2026-11-29",
+    "po_reference": "PO-2026-0204",
+    "currency": "INR",
+    "layout": "compact",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "SF-FTL-BC",
+        "description": "Full truck load, Bengaluru to Chennai",
+        "quantity": "6",
+        "unit_price": "28350.00",
+        "amount": "170100.00"
+      },
+      {
+        "sku": "SF-WH-PAL",
+        "description": "Warehouse handling, per pallet",
+        "quantity": "40",
+        "unit_price": "350.00",
+        "amount": "14000.00"
+      }
+    ],
+    "subtotal": "184100.00",
+    "tax": "33138.00",
+    "total": "217238.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "Freight rate is 1.25% above the PO, inside the 2% tolerance. Approved with a note."
+  },
+  {
+    "key": "D06",
+    "group": "demo",
+    "file": "invoices/demo/06_scanned_unreadable_evergreen.pdf",
+    "title": "Scanned with unreadable fields",
+    "vendor_id": "VEN-005",
+    "vendor_name_on_document": "Evergreen Facility Management Pvt. Ltd.",
+    "invoice_number": "EFM/BLR/1056",
+    "invoice_date": "2026-10-31",
+    "due_date": null,
+    "po_reference": "PO-2026-0205",
+    "currency": "INR",
+    "layout": "classic",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "EF-HK-MTH",
+        "description": "Housekeeping services, monthly",
+        "quantity": "1",
+        "unit_price": "86000.00",
+        "amount": "86000.00"
+      },
+      {
+        "sku": "EF-PC-MTH",
+        "description": "Pest control services, monthly",
+        "quantity": "1",
+        "unit_price": "12500.00",
+        "amount": "12500.00"
+      },
+      {
+        "sku": "EF-HVAC-M",
+        "description": "HVAC maintenance, monthly",
+        "quantity": "1",
+        "unit_price": "24000.00",
+        "amount": "24000.00"
+      }
+    ],
+    "subtotal": "122500.00",
+    "tax": "22050.00",
+    "total": "144550.00",
+    "scanned": true,
+    "obscured_invoice_number": true,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "NEEDS_REVIEW",
+    "expected_reason": "Image-only scan. The invoice number is obscured and no due date was printed."
+  },
+  {
+    "key": "D07",
+    "group": "demo",
+    "file": "invoices/demo/07_scanned_clean_cobalt.pdf",
+    "title": "Clean scan through OCR",
+    "vendor_id": "VEN-004",
+    "vendor_name_on_document": "Cobalt Cloud Services Inc.",
+    "invoice_number": "INV-100482",
+    "invoice_date": "2026-10-31",
+    "due_date": "2026-11-30",
+    "po_reference": "PO-2026-0206",
+    "currency": "USD",
+    "layout": "us_style",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "CC-CMP-STD",
+        "description": "Cloud compute, standard tier, monthly",
+        "quantity": "1",
+        "unit_price": "4800.00",
+        "amount": "4800.00"
+      },
+      {
+        "sku": "CC-STO-TB",
+        "description": "Object storage, per TB per month",
+        "quantity": "20",
+        "unit_price": "23.00",
+        "amount": "460.00"
+      },
+      {
+        "sku": "CC-SUP-BUS",
+        "description": "Business support plan, monthly",
+        "quantity": "1",
+        "unit_price": "650.00",
+        "amount": "650.00"
+      }
+    ],
+    "subtotal": "5910.00",
+    "tax": "0.00",
+    "total": "5910.00",
+    "scanned": true,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "Image-only PDF with legible fields. Approved through the OCR path."
+  },
+  {
+    "key": "D08",
+    "group": "demo",
+    "file": "invoices/demo/08_split_po_part1_alpenwerk.pdf",
+    "title": "Split PO, first shipment",
+    "vendor_id": "VEN-008",
+    "vendor_name_on_document": "Alpenwerk Industrial Tools GmbH",
+    "invoice_number": "RE-2026-4471",
+    "invoice_date": "2026-10-12",
+    "due_date": "2026-11-26",
+    "po_reference": "PO-2026-0207",
+    "currency": "EUR",
+    "layout": "eu_style",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "AW-TW-200",
+        "description": "Torque wrench, 40-200 Nm",
+        "quantity": "60",
+        "unit_price": "184.50",
+        "amount": "11070.00"
+      },
+      {
+        "sku": "AW-DC-150",
+        "description": "Digital caliper, 150 mm",
+        "quantity": "20",
+        "unit_price": "96.00",
+        "amount": "1920.00"
+      }
+    ],
+    "subtotal": "12990.00",
+    "tax": "0.00",
+    "total": "12990.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "60 of 100 wrenches and 20 of 40 calipers billed."
+  },
+  {
+    "key": "D09",
+    "group": "demo",
+    "file": "invoices/demo/09_split_po_part2_alpenwerk.pdf",
+    "title": "Split PO, second shipment",
+    "vendor_id": "VEN-008",
+    "vendor_name_on_document": "Alpenwerk Industrial Tools GmbH",
+    "invoice_number": "RE-2026-4519",
+    "invoice_date": "2026-10-26",
+    "due_date": "2026-12-10",
+    "po_reference": "PO-2026-0207",
+    "currency": "EUR",
+    "layout": "eu_style",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "AW-TW-200",
+        "description": "Torque wrench, 40-200 Nm",
+        "quantity": "40",
+        "unit_price": "184.50",
+        "amount": "7380.00"
+      },
+      {
+        "sku": "AW-DC-150",
+        "description": "Digital caliper, 150 mm",
+        "quantity": "20",
+        "unit_price": "96.00",
+        "amount": "1920.00"
+      }
+    ],
+    "subtotal": "9300.00",
+    "tax": "0.00",
+    "total": "9300.00",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [
+      "D08"
+    ],
+    "days_to_submit": 2,
+    "expected_outcome": "APPROVED",
+    "expected_reason": "The remaining 40 wrenches and 20 calipers. Same PO, but not a duplicate."
+  },
+  {
+    "key": "D10",
+    "group": "demo",
+    "file": "invoices/demo/10_split_po_overbilled_alpenwerk.pdf",
+    "title": "Split PO, over-billed",
+    "vendor_id": "VEN-008",
+    "vendor_name_on_document": "Alpenwerk Industrial Tools GmbH",
+    "invoice_number": "RE-2026-4560",
+    "invoice_date": "2026-11-02",
+    "due_date": "2026-12-17",
+    "po_reference": "PO-2026-0207",
+    "currency": "EUR",
+    "layout": "eu_style",
+    "tax_inclusive": false,
+    "line_items": [
+      {
+        "sku": "AW-TW-200",
+        "description": "Torque wrench, 40-200 Nm",
+        "quantity": "15",
+        "unit_price": "184.50",
+        "amount": "2767.50"
+      }
+    ],
+    "subtotal": "2767.50",
+    "tax": "0.00",
+    "total": "2767.50",
+    "scanned": false,
+    "obscured_invoice_number": false,
+    "copy_of": null,
+    "upload_after": [
+      "D08",
+      "D09"
+    ],
+    "days_to_submit": 2,
+    "expected_outcome": "NEEDS_REVIEW",
+    "expected_reason": "15 more wrenches on a PO that is already fully billed."
+  }
+]

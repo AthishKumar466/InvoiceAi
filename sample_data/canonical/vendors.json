@@ -1,0 +1,501 @@
+[
+  {
+    "id": "VEN-001",
+    "name": "Brightline Office Supplies Pvt. Ltd.",
+    "tax_id": "27DEMOA0001A1Z5",
+    "address_lines": [
+      "170, Chakrabarti Nagar",
+      "Andheri East, Mumbai, Maharashtra 400069"
+    ],
+    "address": "170, Chakrabarti Nagar, Andheri East, Mumbai, Maharashtra 400069",
+    "state_code": "27",
+    "country": "IN",
+    "allowed_currencies": [
+      "INR"
+    ],
+    "status": "approved",
+    "status_reason": null,
+    "payment_terms_days": 30,
+    "contact_email": "accounts@brightline.example",
+    "phone": "+91 80 5550 0001",
+    "layout": "classic",
+    "brand_colour": "#1F4E79",
+    "catalogue": [
+      {
+        "sku": "BL-PAP-A4",
+        "description": "A4 copier paper 75 GSM, ream of 500",
+        "unit": "ream",
+        "list_price": "285.00"
+      },
+      {
+        "sku": "BL-TON-26A",
+        "description": "Laser toner cartridge, black",
+        "unit": "pc",
+        "list_price": "4250.00"
+      },
+      {
+        "sku": "BL-NTB-200",
+        "description": "Spiral notebook, 200 pages",
+        "unit": "pc",
+        "list_price": "95.00"
+      },
+      {
+        "sku": "BL-PEN-BLU",
+        "description": "Ball pens, blue, box of 50",
+        "unit": "box",
+        "list_price": "410.00"
+      },
+      {
+        "sku": "BL-FLD-LEV",
+        "description": "Lever arch file, A4",
+        "unit": "pc",
+        "list_price": "145.00"
+      },
+      {
+        "sku": "BL-STP-HD",
+        "description": "Heavy duty stapler",
+        "unit": "pc",
+        "list_price": "680.00"
+      },
+      {
+        "sku": "BL-WBD-46",
+        "description": "Magnetic whiteboard, 4 x 6 ft",
+        "unit": "pc",
+        "list_price": "5900.00"
+      }
+    ]
+  },
+  {
+    "id": "VEN-002",
+    "name": "Northgate IT Solutions Pvt. Ltd.",
+    "tax_id": "29DEMOA0002A1Z3",
+    "address_lines": [
+      "38, Amble Ganj",
+      "Whitefield, Bengaluru, Karnataka 560066"
+    ],
+    "address": "38, Amble Ganj, Whitefield, Bengaluru, Karnataka 560066",
+    "state_code": "29",
+    "country": "IN",
+    "allowed_currencies": [
+      "INR",
+      "USD"
+    ],
+    "status": "approved",
+    "status_reason": null,
+    "payment_terms_days": 45,
+    "contact_email": "accounts@northgate.example",
+    "phone": "+91 80 5550 0002",
+    "layout": "modern",
+    "brand_colour": "#0F766E",
+    "catalogue": [
+      {
+        "sku": "NG-LAP-14",
+        "description": "Business laptop, 14 inch, 16 GB RAM",
+        "unit": "pc",
+        "list_price": "68500.00"
+      },
+      {
+        "sku": "NG-DOCK-U",
+        "description": "USB-C docking station",
+        "unit": "pc",
+        "list_price": "7200.00"
+      },
+      {
+        "sku": "NG-SUP-3Y",
+        "description": "On-site support, 3 years",
+        "unit": "pc",
+        "list_price": "4800.00"
+      },
+      {
+        "sku": "NG-MON-27",
+        "description": "27 inch QHD monitor",
+        "unit": "pc",
+        "list_price": "21500.00"
+      },
+      {
+        "sku": "NG-SW-24P",
+        "description": "24 port managed network switch",
+        "unit": "pc",
+        "list_price": "38000.00"
+      },
+      {
+        "sku": "NG-INST-D",
+        "description": "Network installation, per day",
+        "unit": "day",
+        "list_price": "16500.00"
+      }
+    ]
+  },
+  {
+    "id": "VEN-003",
+    "name": "Saffron Freight & Logistics LLP",
+    "tax_id": "33DEMOA0003A1Z1",
+    "address_lines": [
+      "162, Ravi Path",
+      "Ambattur, Chennai, Tamil Nadu 600058"
+    ],
+    "address": "162, Ravi Path, Ambattur, Chennai, Tamil Nadu 600058",
+    "state_code": "33",
+    "country": "IN",
+    "allowed_currencies": [
+      "INR"
+    ],
+    "status": "approved",
+    "status_reason": null,
+    "payment_terms_days": 30,
+    "contact_email": "accounts@saffron.example",
+    "phone": "+91 80 5550 0003",
+    "layout": "compact",
+    "brand_colour": "#7C2D12",
+    "catalogue": [
+      {
+        "sku": "SF-FTL-BC",
+        "description": "Full truck load, Bengaluru to Chennai",
+        "unit": "trip",
+        "list_price": "28000.00"
+      },
+      {
+        "sku": "SF-FTL-BM",
+        "description": "Full truck load, Bengaluru to Mumbai",
+        "unit": "trip",
+        "list_price": "61000.00"
+      },
+      {
+        "sku": "SF-WH-PAL",
+        "description": "Warehouse handling, per pallet",
+        "unit": "pallet",
+        "list_price": "350.00"
+      },
+      {
+        "sku": "SF-LTL-KG",
+        "description": "Part load freight, per 100 kg",
+        "unit": "unit",
+        "list_price": "920.00"
+      },
+      {
+        "sku": "SF-INS-TR",
+        "description": "Transit insurance, per consignment",
+        "unit": "unit",
+        "list_price": "1800.00"
+      }
+    ]
+  },
+  {
+    "id": "VEN-004",
+    "name": "Cobalt Cloud Services Inc.",
+    "tax_id": "98-0000004",
+    "address_lines": [
+      "75, Bakshi Nagar",
+      "Austin, TX 78701, United States"
+    ],
+    "address": "75, Bakshi Nagar, Austin, TX 78701, United States",
+    "state_code": null,
+    "country": "US",
+    "allowed_currencies": [
+      "USD"
+    ],
+    "status": "approved",
+    "status_reason": null,
+    "payment_terms_days": 30,
+    "contact_email": "accounts@cobalt.example",
+    "phone": "+1 512 555 0004",
+    "layout": "us_style",
+    "brand_colour": "#3730A3",
+    "catalogue": [
+      {
+        "sku": "CC-CMP-STD",
+        "description": "Cloud compute, standard tier, monthly",
+        "unit": "month",
+        "list_price": "4800.00"
+      },
+      {
+        "sku": "CC-STO-TB",
+        "description": "Object storage, per TB per month",
+        "unit": "TB",
+        "list_price": "23.00"
+      },
+      {
+        "sku": "CC-SUP-BUS",
+        "description": "Business support plan, monthly",
+        "unit": "month",
+        "list_price": "650.00"
+      },
+      {
+        "sku": "CC-DB-MGD",
+        "description": "Managed database cluster, monthly",
+        "unit": "month",
+        "list_price": "1450.00"
+      },
+      {
+        "sku": "CC-CDN-TB",
+        "description": "CDN egress, per TB",
+        "unit": "TB",
+        "list_price": "42.00"
+      }
+    ]
+  },
+  {
+    "id": "VEN-005",
+    "name": "Evergreen Facility Management Pvt. Ltd.",
+    "tax_id": "29DEMOA0005A1Z9",
+    "address_lines": [
+      "235, Kale Zila",
+      "Koramangala, Bengaluru, Karnataka 560034"
+    ],
+    "address": "235, Kale Zila, Koramangala, Bengaluru, Karnataka 560034",
+    "state_code": "29",
+    "country": "IN",
+    "allowed_currencies": [
+      "INR"
+    ],
+    "status": "approved",
+    "status_reason": null,
+    "payment_terms_days": 15,
+    "contact_email": "accounts@evergreen.example",
+    "phone": "+91 80 5550 0005",
+    "layout": "classic",
+    "brand_colour": "#166534",
+    "catalogue": [
+      {
+        "sku": "EF-HK-MTH",
+        "description": "Housekeeping services, monthly",
+        "unit": "month",
+        "list_price": "86000.00"
+      },
+      {
+        "sku": "EF-PC-MTH",
+        "description": "Pest control services, monthly",
+        "unit": "month",
+        "list_price": "12500.00"
+      },
+      {
+        "sku": "EF-HVAC-M",
+        "description": "HVAC maintenance, monthly",
+        "unit": "month",
+        "list_price": "24000.00"
+      },
+      {
+        "sku": "EF-SEC-MTH",
+        "description": "Security guard services, monthly",
+        "unit": "month",
+        "list_price": "142000.00"
+      }
+    ]
+  },
+  {
+    "id": "VEN-006",
+    "name": "Helix Packaging Industries",
+    "tax_id": "27DEMOA0006A1Z7",
+    "address_lines": [
+      "73, Garg Street",
+      "Chakan MIDC, Pune, Maharashtra 410501"
+    ],
+    "address": "73, Garg Street, Chakan MIDC, Pune, Maharashtra 410501",
+    "state_code": "27",
+    "country": "IN",
+    "allowed_currencies": [
+      "INR"
+    ],
+    "status": "approved",
+    "status_reason": null,
+    "payment_terms_days": 30,
+    "contact_email": "accounts@helix.example",
+    "phone": "+91 80 5550 0006",
+    "layout": "compact",
+    "brand_colour": "#334155",
+    "catalogue": [
+      {
+        "sku": "HX-CB-5PLY",
+        "description": "Corrugated box, 5 ply, 18 x 12 x 10 in",
+        "unit": "pc",
+        "list_price": "38.50"
+      },
+      {
+        "sku": "HX-BW-ROLL",
+        "description": "Bubble wrap roll, 100 m",
+        "unit": "roll",
+        "list_price": "640.00"
+      },
+      {
+        "sku": "HX-TP-CLR",
+        "description": "Packing tape, clear, 48 mm",
+        "unit": "roll",
+        "list_price": "52.00"
+      },
+      {
+        "sku": "HX-SF-STR",
+        "description": "Stretch film roll, 500 mm",
+        "unit": "roll",
+        "list_price": "485.00"
+      },
+      {
+        "sku": "HX-PL-EUR",
+        "description": "Wooden pallet, heat treated",
+        "unit": "pc",
+        "list_price": "1150.00"
+      }
+    ]
+  },
+  {
+    "id": "VEN-007",
+    "name": "Lumen Creative Studio LLP",
+    "tax_id": "29DEMOA0007A1Z5",
+    "address_lines": [
+      "83, Deol",
+      "Indiranagar, Bengaluru, Karnataka 560038"
+    ],
+    "address": "83, Deol, Indiranagar, Bengaluru, Karnataka 560038",
+    "state_code": "29",
+    "country": "IN",
+    "allowed_currencies": [
+      "INR"
+    ],
+    "status": "approved",
+    "status_reason": null,
+    "payment_terms_days": 30,
+    "contact_email": "accounts@lumen.example",
+    "phone": "+91 80 5550 0007",
+    "layout": "inclusive",
+    "brand_colour": "#9D174D",
+    "catalogue": [
+      {
+        "sku": "LM-CMP-FES",
+        "description": "Festive campaign creative, full set",
+        "unit": "set",
+        "list_price": "245000.00"
+      },
+      {
+        "sku": "LM-PHO-DAY",
+        "description": "Product photography, per day",
+        "unit": "day",
+        "list_price": "48000.00"
+      },
+      {
+        "sku": "LM-VID-30S",
+        "description": "Brand video, 30 second edit",
+        "unit": "pc",
+        "list_price": "120000.00"
+      }
+    ]
+  },
+  {
+    "id": "VEN-008",
+    "name": "Alpenwerk Industrial Tools GmbH",
+    "tax_id": "DE000000008",
+    "address_lines": [
+      "90, Khurana Nagar",
+      "70173 Stuttgart, Germany"
+    ],
+    "address": "90, Khurana Nagar, 70173 Stuttgart, Germany",
+    "state_code": null,
+    "country": "DE",
+    "allowed_currencies": [
+      "EUR"
+    ],
+    "status": "approved",
+    "status_reason": null,
+    "payment_terms_days": 45,
+    "contact_email": "accounts@alpenwerk.example",
+    "phone": "+1 512 555 0008",
+    "layout": "eu_style",
+    "brand_colour": "#374151",
+    "catalogue": [
+      {
+        "sku": "AW-TW-200",
+        "description": "Torque wrench, 40-200 Nm",
+        "unit": "pc",
+        "list_price": "184.50"
+      },
+      {
+        "sku": "AW-DC-150",
+        "description": "Digital caliper, 150 mm",
+        "unit": "pc",
+        "list_price": "96.00"
+      },
+      {
+        "sku": "AW-SS-32",
+        "description": "Socket set, 32 pieces",
+        "unit": "set",
+        "list_price": "142.00"
+      },
+      {
+        "sku": "AW-MM-PRO",
+        "description": "Industrial multimeter",
+        "unit": "pc",
+        "list_price": "228.00"
+      }
+    ]
+  },
+  {
+    "id": "VEN-009",
+    "name": "Redwood Catering Services",
+    "tax_id": "29DEMOA0009A1Z1",
+    "address_lines": [
+      "186, Ahluwalia Circle",
+      "Jayanagar, Bengaluru, Karnataka 560041"
+    ],
+    "address": "186, Ahluwalia Circle, Jayanagar, Bengaluru, Karnataka 560041",
+    "state_code": "29",
+    "country": "IN",
+    "allowed_currencies": [
+      "INR"
+    ],
+    "status": "pending",
+    "status_reason": "Onboarding incomplete: bank verification outstanding",
+    "payment_terms_days": 30,
+    "contact_email": "accounts@redwood.example",
+    "phone": "+91 80 5550 0009",
+    "layout": "modern",
+    "brand_colour": "#92400E",
+    "catalogue": [
+      {
+        "sku": "RW-LUN-PL",
+        "description": "Corporate lunch, per plate",
+        "unit": "plate",
+        "list_price": "320.00"
+      },
+      {
+        "sku": "RW-TEA-SV",
+        "description": "Tea and snacks service, per day",
+        "unit": "day",
+        "list_price": "4500.00"
+      }
+    ]
+  },
+  {
+    "id": "VEN-010",
+    "name": "Orchid General Trading Co.",
+    "tax_id": "27DEMOA0010A1Z8",
+    "address_lines": [
+      "23, Thakkar",
+      "Masjid Bunder, Mumbai, Maharashtra 400009"
+    ],
+    "address": "23, Thakkar, Masjid Bunder, Mumbai, Maharashtra 400009",
+    "state_code": "27",
+    "country": "IN",
+    "allowed_currencies": [
+      "INR"
+    ],
+    "status": "blocked",
+    "status_reason": "Blocked by compliance: failed tax registration verification",
+    "payment_terms_days": 30,
+    "contact_email": "accounts@orchid.example",
+    "phone": "+91 80 5550 0010",
+    "layout": "classic",
+    "brand_colour": "#581C87",
+    "catalogue": [
+      {
+        "sku": "OG-MIX-LOT",
+        "description": "Mixed general merchandise lot",
+        "unit": "lot",
+        "list_price": "96000.00"
+      },
+      {
+        "sku": "OG-FRT-LOT",
+        "description": "Freight charges, per lot",
+        "unit": "lot",
+        "list_price": "7500.00"
+      }
+    ]
+  }
+]
