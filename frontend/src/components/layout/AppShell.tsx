@@ -23,8 +23,10 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
+import { DatasetSwitcher } from "@/components/datasets/DatasetSwitcher"
 import { useReviewer } from "@/hooks/useReviewer"
 import { api } from "@/lib/api"
+import { modelLabel } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 export function Logo({ className }: { className?: string }) {
@@ -62,7 +64,7 @@ const GROUPS = [
     items: [
       { to: "/vendors", label: "Vendors", icon: Building2 },
       { to: "/purchase-orders", label: "Purchase orders", icon: ShoppingCart },
-      { to: "/import", label: "Data import", icon: Table2 },
+      { to: "/import", label: "Procurement data", icon: Table2 },
     ],
   },
   {
@@ -143,9 +145,14 @@ function SidebarContent({ onNavigate, layoutPrefix }: { onNavigate?: () => void;
         ))}
       </nav>
       <div className="shrink-0 space-y-2 border-t border-line p-3">
-        <div className="flex items-center gap-1.5 text-xs text-ink-3">
-          <span className={cn("size-1.5 rounded-full", aiReady ? "bg-success" : "bg-ink-4")} aria-hidden />
-          {aiReady ? `AI extraction: ${settings?.ai.model}` : "AI extraction off: local parser"}
+        <div className="space-y-0.5 text-xs text-ink-3">
+          <p className="flex items-center gap-1.5">
+            <span className={cn("size-1.5 rounded-full", aiReady ? "bg-success" : "bg-ink-4")} aria-hidden />
+            {aiReady ? `AI: ${modelLabel(settings?.ai.model)}` : "AI extraction off: local parser"}
+          </p>
+          {aiReady && settings?.ai.backup_model && (
+            <p className="pl-3 text-2xs text-ink-4">Backup: {modelLabel(settings.ai.backup_model)}</p>
+          )}
         </div>
         {session?.name && (
           <div className="flex items-center justify-between gap-2">
@@ -217,7 +224,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link to="/" className="lg:hidden" aria-label="InvoiceAI home">
           <Logo className="[&>span]:hidden sm:[&>span]:inline" />
         </Link>
-        <form onSubmit={submitSearch} role="search" className="relative ml-auto w-full max-w-[260px] lg:ml-0 lg:max-w-[300px]">
+        <DatasetSwitcher className="ml-auto max-w-[160px] sm:max-w-[240px] lg:ml-0 xl:max-w-[320px]" />
+        <form onSubmit={submitSearch} role="search" className="relative hidden w-full max-w-[260px] md:block lg:max-w-[300px]">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ink-4" aria-hidden />
           <Input
             value={search}

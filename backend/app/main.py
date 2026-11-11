@@ -9,9 +9,9 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import exceptions, invoices, procurement, reports, runs, system
+from .api import datasets, exceptions, invoices, procurement, reports, runs, system
 from .config import FRONTEND_DIST, get_settings
-from .db import create_all
+from .db import prepare_database
 from .pipeline.worker import recover_interrupted_runs
 from .security import configure_logging, require_access
 
@@ -46,7 +46,8 @@ def _seed_in_background() -> None:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     configure_logging()
-    create_all()
+    if prepare_database():
+        logger.warning("schema_outdated rebuilt the demonstration database for the new schema")
     recovered = recover_interrupted_runs()
     settings = get_settings()
     if settings.auto_seed:
@@ -80,7 +81,7 @@ def create_app() -> FastAPI:
 
     protected = [Depends(require_access)]
     app.include_router(system.router)
-    for module in (invoices, runs, exceptions, procurement, reports):
+    for module in (invoices, runs, exceptions, procurement, datasets, reports):
         app.include_router(module.router, dependencies=protected)
 
     assets = FRONTEND_DIST / "assets"

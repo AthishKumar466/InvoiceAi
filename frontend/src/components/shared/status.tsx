@@ -14,6 +14,7 @@ import {
   XCircle,
   type LucideIcon,
 } from "lucide-react"
+import { modelLabel } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { InvoiceStatus, RuleOutcome } from "@/lib/types"
 
@@ -79,13 +80,16 @@ const SOURCE: Record<string, { label: string; tone: Tone; icon: LucideIcon; hint
   fixture: { label: "Test fixture", tone: "neutral", icon: FlaskConical, hint: "Canned data used by automated tests" },
 }
 
-/** Says truthfully who read the document. Local parsing is never shown as AI. */
-export function SourceBadge({ source }: { source: string | null }) {
+/** Says truthfully who read the document. Local parsing is never shown as AI. With a
+ * model, the badge names it, so a reader can see which model did the work. */
+export function SourceBadge({ source, model }: { source: string | null; model?: string | null }) {
   if (!source) return null
   const item = SOURCE[source] ?? { label: source, tone: "neutral" as Tone, icon: Cpu, hint: source }
+  const named = model && (source === "gemini" || source === "cache")
+  const label = named ? `${source === "cache" ? "Cached " : ""}${modelLabel(model)}` : item.label
   return (
     <Pill tone={item.tone} icon={item.icon}>
-      <span title={item.hint}>{item.label}</span>
+      <span title={named ? `${item.hint}: ${model}` : item.hint}>{label}</span>
     </Pill>
   )
 }

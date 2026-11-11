@@ -10,6 +10,7 @@ import {
 import { FooterNote } from "@/components/layout/AppShell"
 import { Card, CardHeader, EmptyState, ErrorState, Meter, PageHeader, SegmentedControl, Skeleton } from "@/components/shared/primitives"
 import { CountUp, KpiCard } from "@/components/shared/KpiCard"
+import { StartHere } from "@/components/shared/StartHere"
 import { Pill, StatusBadge } from "@/components/shared/status"
 import { Button } from "@/components/ui/button"
 import { api } from "@/lib/api"
@@ -250,6 +251,7 @@ export default function OverviewPage() {
           </>
         }
       />
+      <StartHere />
       {isLoading && <Loading />}
       {isError && (
         <Card>

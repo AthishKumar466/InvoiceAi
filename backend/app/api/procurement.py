@@ -9,10 +9,11 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from .. import audit
 from ..db import get_db
-from ..imports import TEMPLATES, VALIDATORS, ImportResult, commit_import, template_csv
-from ..models import Invoice, POAllocation, PurchaseOrder, Vendor
+from ..imports import TEMPLATES, ImportResult, commit_import, template_csv, validate_csv
+from ..models import Invoice, POAllocation, ProcurementDataset, PurchaseOrder, Vendor
 from ..security import require_reviewer
 from . import serializers as views
+from .datasets import current_dataset
 
 router = APIRouter(prefix="/api", tags=["procurement"])
 
@@ -20,11 +21,14 @@ MAX_CSV_BYTES = 2 * 1024 * 1024
 
 
 @router.get("/vendors")
-def list_vendors(db: Session = Depends(get_db), q: str | None = None, status: str | None = None):
-    query = select(Vendor).order_by(Vendor.name)
+def list_vendors(
+    db: Session = Depends(get_db), dataset: ProcurementDataset = Depends(current_dataset),
+    q: str | None = None, status: str | None = None,
+):
+    query = select(Vendor).where(Vendor.dataset_id == dataset.id).order_by(Vendor.name)
     if q and q.strip():
         like = f"%{q.strip()}%"
-        query = query.where(or_(Vendor.name.ilike(like), Vendor.tax_id.ilike(like), Vendor.id.ilike(like)))
+        query = query.where(or_(Vendor.name.ilike(like), Vendor.tax_id.ilike(like), Vendor.code.ilike(like)))
     if status:
         query = query.where(Vendor.status == status)
     vendors = list(db.scalars(query))
@@ -55,10 +59,11 @@ def get_vendor(vendor_id: str, db: Session = Depends(get_db)):
 
 @router.get("/purchase-orders")
 def list_purchase_orders(
-    db: Session = Depends(get_db), q: str | None = None, status: str | None = None,
+    db: Session = Depends(get_db), dataset: ProcurementDataset = Depends(current_dataset),
+    q: str | None = None, status: str | None = None,
     vendor_id: str | None = None, page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=100),
 ):
-    query = select(PurchaseOrder).join(Vendor)
+    query = select(PurchaseOrder).join(Vendor).where(PurchaseOrder.dataset_id == dataset.id)
     if q and q.strip():
         like = f"%{q.strip()}%"
         query = query.where(or_(PurchaseOrder.po_number.ilike(like), Vendor.name.ilike(like),
@@ -129,19 +134,26 @@ async def _read_csv(file: UploadFile) -> bytes:
 
 
 @router.post("/procurement/import/preview")
-async def preview_import(kind: str = Form(...), file: UploadFile = File(...), db: Session = Depends(get_db)):
-    if kind not in VALIDATORS:
+async def preview_import(
+    kind: str = Form(...), file: UploadFile = File(...), db: Session = Depends(get_db),
+    dataset: ProcurementDataset = Depends(current_dataset),
+):
+    if kind not in TEMPLATES:
         raise HTTPException(422, "Unknown import type.")
-    return _import_payload(VALIDATORS[kind](db, await _read_csv(file)))
+    return _import_payload(validate_csv(db, kind, await _read_csv(file), dataset))
 
 
 @router.post("/procurement/import/commit")
-async def run_import(request: Request, kind: str = Form(...), file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def run_import(
+    request: Request, kind: str = Form(...), file: UploadFile = File(...), db: Session = Depends(get_db),
+    dataset: ProcurementDataset = Depends(current_dataset),
+):
     reviewer = require_reviewer(request)
-    if kind not in VALIDATORS:
+    if kind not in TEMPLATES:
         raise HTTPException(422, "Unknown import type.")
-    result = commit_import(db, kind, await _read_csv(file))
+    result = commit_import(db, kind, await _read_csv(file), dataset)
     if result.valid:
-        audit.record("procurement.imported", f"{reviewer} imported {len(result.rows)} {kind.replace('_', ' ')} records.",
-                     actor=reviewer, detail={"kind": kind, "rows": len(result.rows)})
+        audit.record("procurement.imported",
+                     f"{reviewer} imported {len(result.rows)} {kind.replace('_', ' ')} records into {dataset.name}.",
+                     actor=reviewer, detail={"kind": kind, "rows": len(result.rows), "dataset_id": dataset.id})
     return _import_payload(result, committed=result.valid)

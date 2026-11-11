@@ -11,6 +11,19 @@ message, its evidence and any calculation. Rules return one of five results.
 | `reject` | A confirmed policy violation | Rejects the invoice |
 | `skipped` | Not applicable or not possible | None |
 
+## Whose data the rules use
+
+Each invoice is checked against the procurement dataset recorded when it was uploaded: one
+company's vendor master and purchase orders. The vendor rules search only that company's
+vendors, the PO rules only its purchase orders, and the duplicate rules only its earlier
+invoices. Another company's invoice is not a duplicate, and another company's PO with the
+same number is not this one.
+
+The same document can therefore get different decisions for different companies, which is
+correct. With the sample client workbook, the demo happy-path invoice goes to review, because
+that company negotiated a lower toner price, and the Helix invoice is rejected, because that
+company has blocked Helix.
+
 ## How a decision is made
 
 There is no score and no model. The worst rule result decides.

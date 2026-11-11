@@ -84,6 +84,8 @@ SQLite and PostgreSQL behave identically and floats never touch a financial valu
 | Review | `POST /api/invoices/{id}/corrections`, `/review`, `/comments` |
 | Exceptions | `GET /api/exceptions`, `POST /api/exceptions/{id}/resolve` |
 | Procurement | `GET /api/vendors`, `GET /api/purchase-orders`, `POST /api/procurement/import/preview`, `/commit`, `GET /api/procurement/templates/{kind}` |
+| Datasets | `GET /api/datasets`, `POST /api/datasets/preview`, `POST /api/datasets`, `GET /api/datasets/template`, `/sample`, `GET /api/datasets/{id}/export`, `DELETE /api/datasets/{id}`. The `X-Dataset-Id` header selects the dataset for every other call |
+| Batches | `GET /api/runs/batch?ids=` for the upload page's batch board |
 | Reporting | `GET /api/audit`, `GET /api/analytics/*`, `GET /api/settings/status` |
 
 ## 6. Screens and design system

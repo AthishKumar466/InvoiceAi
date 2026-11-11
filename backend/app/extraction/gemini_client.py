@@ -15,8 +15,9 @@ from __future__ import annotations
 import base64
 import logging
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
+from typing import Callable
 
 import httpx
 from google import genai
@@ -71,6 +72,8 @@ class GeminiFailure(Exception):
     def __init__(self, kind: str):
         super().__init__(SAFE_MESSAGES.get(kind, SAFE_MESSAGES["unknown"]))
         self.kind = kind
+        # Every request made for the document before giving up, for the live view.
+        self.attempts: list[dict] = []
 
     @property
     def retryable(self) -> bool:
@@ -107,6 +110,21 @@ class GeminiResult:
     model: str
     mode: str
     attempts: int
+    log: list[dict] = field(default_factory=list)
+
+
+# Called with a sentence for the live view and the structured facts behind it.
+Progress = Callable[[str, dict], None]
+
+NEXT_STEP = {
+    "retry": "Asking once more.",
+    "backup": "Handing the document to the backup model.",
+    "local": "Falling back to the local parser.",
+}
+
+
+def _seconds(ms: int) -> str:
+    return f"{ms / 1000:.1f}s"
 
 
 def _safe_amount(value: str | None, field_name: str, uncertain: list[str]) -> Decimal | None:
@@ -241,6 +259,7 @@ def extract_with_gemini(
     pdf_bytes: bytes | None,
     reserve_call,
     record_outcome,
+    on_progress: Progress | None = None,
 ) -> GeminiResult:
     """Extracts fields from document text, or from the PDF itself for hard documents.
 
@@ -248,7 +267,8 @@ def extract_with_gemini(
     the call or the kind of local limit that refused it. Nothing reaches Google without it.
 
     If the main model is overloaded, slow or out of quota, the backup model gets one try.
-    At most two requests are made for a document either way.
+    At most two requests are made for a document either way. Each step is reported
+    through on_progress as it happens, so the live view shows which model is working.
     """
     models = models_to_try()
     model_index = 0
@@ -264,26 +284,52 @@ def extract_with_gemini(
         mode = "text"
         model_input = f"Extract this invoice.\n\n<document>\n{(text or '')[:MAX_TEXT_CHARS]}\n</document>"
 
+    def report(message: str, **facts) -> None:
+        if on_progress is not None:
+            on_progress(message, facts)
+
+    log: list[dict] = []
     attempts = 0
     while True:
         refusal = reserve_call()
         if refusal is not None:
-            raise GeminiFailure(refusal)
+            failure = GeminiFailure(refusal)
+            failure.attempts = log
+            raise failure
         attempts += 1
         model = models[model_index]
+        role = "main" if model_index == 0 else "backup"
+        what = "the PDF itself, because the OCR text is poor" if mode == "pdf" else "the document text"
+        report(f"Sending {what} to {model}{' (backup model)' if role == 'backup' else ''}.",
+               kind="attempt", model=model, role=role, mode=mode, attempt=attempts)
+        started = time.perf_counter()
         try:
             data = _send(client, model, model_input)
-            record_outcome("ok")
-            return GeminiResult(data, model, mode, attempts)
         except GeminiFailure as failure:
+            elapsed = round((time.perf_counter() - started) * 1000)
             record_outcome(failure.kind)
-            if attempts >= 2:
-                raise
-            if failure.retryable:
+            log.append({"model": model, "role": role, "outcome": failure.kind, "ms": elapsed})
+            if attempts < 2 and failure.retryable:
+                step = "retry"
+            elif attempts < 2 and failure.kind in FALLBACK_KINDS and model_index + 1 < len(models):
+                step = "backup"
+            else:
+                step = "local"
+            report(f"{model}: {SAFE_MESSAGES.get(failure.kind, SAFE_MESSAGES['unknown'])} "
+                   f"({_seconds(elapsed)}). {NEXT_STEP[step]}",
+                   kind="attempt_failed", model=model, role=role, error=failure.kind, ms=elapsed, next=step)
+            if step == "retry":
                 time.sleep(RETRY_DELAY_SECONDS)
                 continue
-            if failure.kind in FALLBACK_KINDS and model_index + 1 < len(models):
+            if step == "backup":
                 logger.info("gemini_fallback from=%s to=%s kind=%s", model, models[model_index + 1], failure.kind)
                 model_index += 1
                 continue
+            failure.attempts = log
             raise
+        elapsed = round((time.perf_counter() - started) * 1000)
+        record_outcome("ok")
+        log.append({"model": model, "role": role, "outcome": "ok", "ms": elapsed})
+        report(f"{model} returned the fields in {_seconds(elapsed)}.",
+               kind="attempt_ok", model=model, role=role, ms=elapsed)
+        return GeminiResult(data, model, mode, attempts, log)

@@ -196,13 +196,18 @@ def test_every_stage_runs_in_order_and_ocr_is_skipped_for_text_pdfs(procurement)
     run = s.scalar(select(ProcessingRun).where(ProcessingRun.invoice_id == invoice_id))
     events = list(s.scalars(select(ProcessingEvent).where(ProcessingEvent.run_id == run.id).order_by(ProcessingEvent.seq)))
     s.close()
-    finished = [(e.stage, e.status) for e in events if e.status != "running"]
+    finished = [(e.stage, e.status) for e in events if e.status not in ("running", "progress")]
     assert [stage for stage, _ in finished] == [
         "file_validation", "pdf_extraction", "ocr", "field_extraction", "vendor_verification",
         "po_matching", "duplicate_detection", "financial_validation", "decision",
     ]
     assert dict(finished)["ocr"] == "skipped"
-    assert all(e.duration_ms is not None for e in events if e.status != "running")
+    assert all(e.duration_ms is not None for e in events if e.status not in ("running", "progress"))
+    # Steps inside a stage are recorded too: here, why the local parser read the fields.
+    steps = [e for e in events if e.status == "progress"]
+    assert [e.stage for e in steps] == ["field_extraction"]
+    assert steps[0].data == {"kind": "local", "reason": "missing_key"}
+    assert "local parser" in steps[0].message
 
 
 def test_second_page_of_small_print_is_not_mistaken_for_totals(procurement):

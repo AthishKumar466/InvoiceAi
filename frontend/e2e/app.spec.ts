@@ -2,6 +2,7 @@ import path from "node:path"
 import { expect, test, type Page } from "@playwright/test"
 
 const DEMO = path.resolve(import.meta.dirname, "../../sample_data/invoices/demo")
+const CLIENT_WORKBOOK = path.resolve(import.meta.dirname, "../../sample_data/procurement/sample_client_procurement.xlsx")
 const SHOTS = path.resolve(import.meta.dirname, "../test-results/screens")
 
 // Tests share one database and build on each other, like a real session would.
@@ -38,7 +39,7 @@ async function runSample(page: Page, key: string): Promise<string> {
 }
 
 function stages(page: Page) {
-  return page.getByRole("list", { name: "Processing stages" })
+  return page.getByRole("region", { name: "Processing pipeline" })
 }
 
 test("the dashboard shows real figures from the seeded database", async ({ page }) => {
@@ -56,8 +57,9 @@ test("the dashboard shows real figures from the seeded database", async ({ page 
 
 test("a real PDF upload runs live through every stage to an approval", async ({ page }) => {
   await page.goto("/upload")
-  await page.getByLabel("Choose a PDF invoice").setInputFiles(path.join(DEMO, "01_happy_path_brightline.pdf"))
-  await expect(page.getByText("Ready to process")).toBeVisible()
+  await expect(page.getByText("Demo company").first()).toBeVisible()
+  await page.getByLabel("Choose PDF invoices").setInputFiles(path.join(DEMO, "01_happy_path_brightline.pdf"))
+  await expect(page.getByText("Ready", { exact: true })).toBeVisible()
   await page.getByRole("button", { name: "Process invoice" }).click()
 
   await page.waitForURL(/\/runs\//)
@@ -65,26 +67,25 @@ test("a real PDF upload runs live through every stage to an approval", async ({ 
   await expect(page.getByText("Live", { exact: true })).toBeVisible()
 
   await expect(page.getByText("Approved for payment processing").first()).toBeVisible()
-  const labels = await stages(page).getByRole("heading").allTextContents()
-  expect(labels).toEqual([
-    "File validation",
-    "PDF text extraction",
-    "OCR fallback",
-    "Field extraction",
-    "Vendor verification",
-    "Purchase order matching",
-    "Duplicate detection",
-    "Financial validation",
-    "Decision",
-  ])
-  await expect(stages(page).getByText("Skipped")).toBeVisible()
-  await expect(stages(page).getByText("Completed")).toHaveCount(8)
-  await expect(page.getByText("Local parser").first()).toBeVisible()
+  const steps = await stages(page).getByRole("heading", { level: 3 }).allTextContents()
+  expect(steps).toEqual(["Read the document", "Extract the fields", "Check the data", "Decide"])
+  for (const node of ["File check", "Text layer", "OCR", "Vendor", "Purchase order", "Duplicates", "Financials", "Decision"]) {
+    await expect(stages(page).getByRole("button", { name: new RegExp(`^${node}`) })).toBeVisible()
+  }
+  await expect(stages(page).getByText("Waiting")).toHaveCount(0)
+  await expect(page.getByText("Checked against Demo company")).toBeVisible()
+  // With no key in the test environment the local parser reads, and says so.
+  const readers = stages(page).getByRole("list", { name: "Readers, in the order they are tried" })
+  await expect(readers.getByText("Local parser")).toBeVisible()
+  await expect(readers.getByText("Read the fields")).toBeVisible()
 
-  // A refresh rebuilds everything from stored events.
+  // A refresh rebuilds everything from stored events, the event log included.
   await page.reload()
   await expect(page.getByText("Approved for payment processing").first()).toBeVisible()
-  await expect(stages(page).getByText("Completed")).toHaveCount(8)
+  await expect(stages(page).getByText("Waiting")).toHaveCount(0)
+  await page.getByRole("button", { name: /Event log/ }).click()
+  await expect(page.getByText(/stored events/)).toBeVisible()
+  await expect(page.getByText("Reading the fields with the local parser.", { exact: false }).first()).toBeVisible()
 
   await page.getByRole("link", { name: "Open invoice" }).click()
   await expect(page.getByRole("heading", { name: "BL/2026-27/0612" })).toBeVisible()
@@ -104,8 +105,8 @@ test("hovering a field highlights it on the document without moving the page", a
 
 test("the same file under a new name is warned about, then rejected", async ({ page }) => {
   await page.goto("/upload")
-  await page.getByLabel("Choose a PDF invoice").setInputFiles(path.join(DEMO, "02_duplicate_renamed_copy.pdf"))
-  await expect(page.getByText("This exact file has been submitted before")).toBeVisible()
+  await page.getByLabel("Choose PDF invoices").setInputFiles(path.join(DEMO, "02_duplicate_renamed_copy.pdf"))
+  await expect(page.getByText(/This exact file was submitted before/)).toBeVisible()
   await page.getByRole("button", { name: "Process anyway" }).click()
   await page.waitForURL(/\/runs\//)
   await expect(page.getByText("Rejected", { exact: true }).first()).toBeVisible()
@@ -114,17 +115,18 @@ test("the same file under a new name is warned about, then rejected", async ({ p
 
 test("an upload that is not a PDF is refused with a clear message", async ({ page }) => {
   await page.goto("/upload")
-  await page.getByLabel("Choose a PDF invoice").setInputFiles({
+  await page.getByLabel("Choose PDF invoices").setInputFiles({
     name: "notes.txt",
     mimeType: "text/plain",
     buffer: Buffer.from("not a pdf"),
   })
-  await expect(page.getByRole("alert")).toContainText("is not a PDF")
+  await expect(page.getByText("Not a PDF. Only PDF invoices can be processed.")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Process invoice" })).toBeDisabled()
 })
 
 test("a corrupt PDF fails visibly at the first stage", async ({ page }) => {
   await page.goto("/upload")
-  await page.getByLabel("Choose a PDF invoice").setInputFiles({
+  await page.getByLabel("Choose PDF invoices").setInputFiles({
     name: "corrupt.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.7 this is not really a pdf"),
@@ -132,8 +134,8 @@ test("a corrupt PDF fails visibly at the first stage", async ({ page }) => {
   await page.getByRole("button", { name: "Process invoice" }).click()
   await page.waitForURL(/\/runs\//)
   await expect(page.getByText("Processing stopped")).toBeVisible()
-  await expect(stages(page).getByText("Failed")).toBeVisible()
-  await expect(stages(page).getByText("damaged")).toBeVisible()
+  await expect(stages(page).getByText(/damaged/)).toBeVisible()
+  await expect(page.getByText(/Failed in/)).toBeVisible()
 })
 
 test("a price above tolerance is explained and needs a named override", async ({ page }) => {
@@ -176,7 +178,8 @@ test("a scan with an unreadable number is corrected, re-validated, then confirme
   await page.waitForURL(/\/runs\//)
   await expect(page.getByRole("heading", { name: "Re-validating corrections" })).toBeVisible()
   await expect(page.getByText("All checks pass. Your confirmation is needed.")).toBeVisible()
-  await expect(stages(page).getByText("Not re-run")).toHaveCount(4)
+  await expect(stages(page).getByText("Not re-run", { exact: true })).toHaveCount(4)
+  await expect(stages(page).getByText("Not re-run: the corrected values are used.")).toBeVisible()
 
   await page.getByRole("link", { name: "Review invoice" }).click()
   await expect(page.getByRole("heading", { name: "Ready for your approval" })).toBeVisible()
@@ -294,6 +297,58 @@ test("analytics plots real values and every chart has a table view", async ({ pa
   expect(ticks.length).toBeGreaterThan(4)
   await page.getByRole("radio", { name: "Table" }).first().click()
   await expect(page.getByRole("columnheader", { name: "Needs review" })).toBeVisible()
+})
+
+test("a spreadsheet becomes a company dataset, and its invoices get that company's decisions", async ({ page }) => {
+  await signIn(page)
+  await page.goto("/upload")
+  await page.getByRole("button", { name: "Upload a spreadsheet" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Choose an Excel workbook").setInputFiles({
+    name: "broken.xlsx",
+    mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    buffer: Buffer.from("not really a workbook"),
+  })
+  await expect(dialog.getByText(/could not be read as an Excel workbook/)).toBeVisible()
+  await expect(dialog.getByRole("button", { name: "Create dataset" })).toBeDisabled()
+
+  await dialog.getByRole("button", { name: "Replace" }).click()
+  await dialog.getByLabel("Choose an Excel workbook").setInputFiles(CLIENT_WORKBOOK)
+  await expect(dialog.getByText("Every row is valid. Name the dataset to create it.")).toBeVisible()
+  await dialog.getByLabel("Dataset name").fill("Sample client")
+  await dialog.getByRole("button", { name: "Create dataset" }).click()
+  await expect(page.getByText("Sample client is ready")).toBeVisible()
+  await expect(page.getByRole("button", { name: /Procurement data: Sample client/ })).toBeVisible()
+  await expect(page.getByText("3 vendors · 2 purchase orders · 6 PO lines", { exact: false })).toBeVisible()
+
+  // The same happy-path invoice, checked against this company's lower toner price.
+  const row = page.getByRole("listitem").filter({ hasText: "Happy path" })
+  await row.getByRole("button", { name: "Run" }).click()
+  await page.waitForURL(/\/runs\//)
+  await expect(page.getByText("Checked against Sample client")).toBeVisible()
+  await expect(page.getByText("Needs review", { exact: true }).first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByText(/INR 3,900.00 on the PO/).first()).toBeVisible()
+
+  // Lists follow the dataset in use, and switching back restores the demo company.
+  await page.goto("/vendors")
+  await expect(page.getByText("SUP-101")).toBeVisible()
+  await page.getByRole("button", { name: /Procurement data: Sample client/ }).click()
+  await page.getByRole("menuitem", { name: /Demo company/ }).click()
+  await expect(page.getByText("VEN-001")).toBeVisible()
+  await page.goto("/import")
+  await expect(page.getByText("Sample client")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Delete Sample client" })).toHaveCount(0)
+})
+
+test("several invoices upload as a batch and each is followed to its decision", async ({ page }) => {
+  await page.goto("/upload")
+  await page
+    .getByLabel("Choose PDF invoices")
+    .setInputFiles([path.join(DEMO, "03_partial_po_match_helix.pdf"), path.join(DEMO, "07_scanned_clean_cobalt.pdf")])
+  await expect(page.getByText("Ready", { exact: true })).toHaveCount(2)
+  await page.getByRole("button", { name: "Process 2 invoices" }).click()
+  await expect(page.getByText("Batch complete")).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText(/2 of 2 decided · 1 approved, 1 to review/)).toBeVisible()
 })
 
 test("settings report state and never show a secret", async ({ page }) => {

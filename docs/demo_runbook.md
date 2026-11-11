@@ -9,9 +9,10 @@ one, and what to do if something goes wrong anyway.
 - [ ] Run `make smoke` if you plan to use Gemini, and confirm it passes. It costs one call.
 - [ ] If the main model is overloaded, the backup model (`GEMINI_FALLBACK_MODEL`) takes over by
       itself. If a whole model is down that day, swap the two names in `.env` and restart.
-- [ ] Upload one invoice at a time. A burst of uploads hits the per-minute limit and the later
-      ones are read by the local parser instead of Gemini.
-- [ ] Download the sample PDFs to a folder you can reach quickly.
+- [ ] A batch of uploads is fine: past 5 a minute, invoices wait for a Gemini slot (shown live)
+      instead of falling back. For the recording, one at a time is still easier to narrate.
+- [ ] Download the sample PDFs and `sample_data/procurement/sample_client_procurement.xlsx`
+      to a folder you can reach quickly. The workbook is also on the Upload page.
 
 ## An hour before
 
@@ -20,7 +21,9 @@ one, and what to do if something goes wrong anyway.
 - [ ] Go to **Settings** and check that the database and OCR show green.
 - [ ] Check the **API usage** counter. Each new document uses one call of the daily limit, and a
       document you have already run is free, because its result is cached. A reset keeps the cache.
-- [ ] Click **Reset demo data** so that the duplicate and split scenarios start clean.
+- [ ] Click **Reset demo data** so that the duplicate and split scenarios start clean. A reset also
+      removes uploaded datasets, so the client-data segment starts from the demo company.
+- [ ] Check the header says **Checking against Demo company** before you start.
 
 ## Just before
 

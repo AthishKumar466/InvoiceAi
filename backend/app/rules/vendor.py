@@ -48,7 +48,7 @@ def match_vendor(vendors: list[Vendor], data: ExtractedInvoice) -> VendorMatch:
         key=lambda pair: pair[0], reverse=True,
     ) if name else []
     candidates = [
-        {"vendor_id": v.id, "name": v.name, "score": score}
+        {"vendor_id": v.id, "code": v.code, "name": v.name, "score": score}
         for score, v in scored[:3] if score >= CANDIDATE_THRESHOLD
     ]
 
@@ -74,9 +74,13 @@ def match_vendor(vendors: list[Vendor], data: ExtractedInvoice) -> VendorMatch:
 
 
 def verify_vendor(
-    session: Session, data: ExtractedInvoice, evidence: dict[str, FieldEvidence]
+    session: Session, data: ExtractedInvoice, evidence: dict[str, FieldEvidence], dataset_id: int | None = None,
 ) -> tuple[VendorMatch, list[RuleResult]]:
-    vendors = list(session.scalars(select(Vendor)))
+    """Only the vendor master of the invoice's own dataset is searched."""
+    query = select(Vendor)
+    if dataset_id is not None:
+        query = query.where(Vendor.dataset_id == dataset_id)
+    vendors = list(session.scalars(query))
     match = match_vendor(vendors, data)
     return match, [_identity_rule(match, data), _status_rule(match, evidence)]
 

@@ -8,7 +8,7 @@ See `demo_runbook.md` for the full checklist.
 
 ---
 
-## 0:00 to 0:30 · The problem
+## 0:00 to 0:25 · The problem
 
 *[On the Overview page.]*
 
@@ -18,73 +18,70 @@ decides what to do. It's slow, and it's exactly where a tired person on a Friday
 expensive mistake. InvoiceAI takes an invoice PDF and produces a reasoned decision, with
 everything in between visible."
 
-## 0:30 to 1:20 · The application
+## 0:25 to 1:00 · The application
 
-*[Point at the KPI cards, then the trend chart.]*
+*[Point at the KPI cards, then at "Checking against Demo company" in the header.]*
 
 "This dashboard is calculated from the database. These twenty invoices are seeded history,
-but they ran through the real pipeline, so you can see what was approved, what's waiting for
-a person, and what was rejected."
+but they ran through the real pipeline. Up here is whose procurement data we're checking
+against: right now, a demo company with ten vendors and twenty purchase orders. Each PO has a
+two percent tolerance, which is a demo setting, not a standard."
 
-*[Click Purchase orders, then open any PO with a part-filled bar.]*
+## 1:00 to 2:00 · The happy path
 
-"On the other side is the procurement system: approved vendors, purchase orders, and what
-each PO has left. Each PO has a tolerance. Here it's two percent, which is a demo setting, not
-a standard. The invoices were generated from these same POs, so the test data is consistent."
+*[Click Upload. Point at step 1, then drag `01_happy_path_brightline.pdf` into step 2 and
+click Process invoice.]*
 
-## 1:20 to 2:20 · The happy path
+"Step one is the procurement data, step two the invoice. This is a clean one from Brightline."
 
-*[Click Upload. Drag in `01_happy_path_brightline.pdf`. Click Process invoice.]*
+*[The pipeline runs. Narrate as each step lights up.]*
 
-"Let's process one. This is a clean invoice from Brightline."
-
-*[The stages run. Narrate as they appear.]*
-
-"This is the live run view. Every row is a real backend event, stored as it happens, so a
-refresh loses nothing. It validates the file and reads the text. OCR is skipped, because this
-PDF has a text layer. Then the fields are extracted, and the vendor is verified by tax ID.
-The PO is matched line by line, it checks for duplicates, and then Python recalculates
-everything: the lines, the tax, the total, and the balance left on the PO."
+"This is the live pipeline, and every state is a real backend event, so a refresh loses
+nothing. First it reads the document: OCR is skipped because there's a text layer. Then the
+AI extracts the fields, and you can see exactly who's reading: Gemini 3.6 Flash, with a backup
+model standing by, and a local parser behind that. Then Python checks the data against the
+demo company's vendors and POs, and decides."
 
 *[The verdict appears. Click Open invoice, then hover over Total.]*
 
-"Approved for payment processing. And here's the part I like most. Every field is located on
-the original document. That's how the system checks an extraction without trusting anyone's
-confidence score."
+"Approved for payment processing. And every field is located on the original document.
+That's how the system checks an extraction without trusting anyone's confidence score."
 
-## 2:20 to 3:30 · The edge cases
+## 2:00 to 2:50 · The edge cases
 
 *[Click Upload. In Sample invoices, click Run on Duplicate with a new filename.]*
 
 "Now the harder cases. Someone resubmits that invoice under a new filename. The bytes are
-identical, so it's a confirmed duplicate. It's rejected and it takes nothing from the PO. That
-is one of very few things the system will reject by itself."
+identical, so it's a confirmed duplicate, rejected, and it takes nothing from the PO."
 
-*[Click Upload, then Run on Price above tolerance. Watch stage 8 turn amber.]*
+*[Click Upload, then Run on Price above tolerance. Watch Financials turn amber.]*
 
-"This one looks fine at first. It's the right vendor and the right PO. But watch the financial
-stage."
+"This one is the right vendor and the right PO, but the laptop is six and a half percent over
+the PO price, against a two percent tolerance. It shows the expected price, the actual price
+and the variance. Anything uncertain goes to a person. It never guesses."
 
-*[Click Review invoice. The PO comparison tab is already open.]*
+## 2:50 to 3:35 · The client's own data
 
-"It needs review. The laptop price is six and a half percent above the PO, against a two
-percent tolerance. It doesn't just say 'mismatch'. It shows the expected price, the actual
-price, the variance and the reason. Anything uncertain comes here, like a blurred scan or a
-lookalike vendor. It never guesses."
+*[Click Upload. In step 1, click Upload a spreadsheet and drop `sample_client_procurement.xlsx`.]*
 
-## 3:30 to 4:15 · Human review and audit
+"A real client would bring their own vendor master and POs. This is one Excel workbook with
+three sheets. Every row is checked before anything is saved: here, three vendors, two POs, six
+lines, all valid."
 
-*[Click Approve. Enter your name. Tick the override. Type a reason. Click Approve.]*
+*[Name it Sample client and click Create dataset. Then click Run on Happy path.]*
 
-"So a person takes over. Say procurement agreed this price. I can approve it, but because
-checks are still flagged, I have to declare an override and give a reason. Only now does it
-consume the PO."
+"Now I run the same happy-path invoice, but against this client. Same PDF, same vendor. This
+time it goes to review: this client negotiated the toner at 3,900, and the invoice charges
+4,250. The decision depends on whose data you check against, and the pipeline says which data
+it used."
 
-*[Open the History tab.]*
+## 3:35 to 4:15 · Human review and audit
 
-"It's all in an append-only audit trail: who did what, and when. If I'd corrected a value
-instead, the rules would run again, and it still wouldn't approve itself. And some things
-can't be overridden at all, like billing more than a PO allows."
+*[Click Review invoice. Click Approve. Tick the override. Type a reason. Click Approve.]*
+
+"A person takes over. Say procurement agreed the new price. I can approve it, but because a
+check is still flagged, I have to declare an override and give a reason. Only now does it
+consume the PO, and it's all in an append-only audit trail: who did what, and when."
 
 ## 4:15 to 5:00 · How it's built
 
@@ -93,8 +90,8 @@ can't be overridden at all, like billing more than a PO allows."
 "The design comes down to one line: Gemini reads, Python decides. The model only extracts
 fields. It never sees the POs and it never makes a decision. Every financial rule is plain
 Python with exact decimals, so a decision can always be explained and repeated. It costs
-nothing to run: the free tier is pinned in code, results are cached, and there's a labelled
-local parser if the API is down."
+nothing to run: the free tier is pinned in code, results are cached, and if the main model is
+overloaded a backup model takes over, with the local parser as the last resort."
 
 "The main limits are that it takes uploads rather than reading an inbox, and it matches to POs
 but not goods receipts. Those are what I'd build next. Thanks for watching."

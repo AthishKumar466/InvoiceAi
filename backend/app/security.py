@@ -105,6 +105,17 @@ class RateLimiter:
             hits.append(now)
             return True
 
+    def retry_after(self, key: str, limit: int, window_seconds: int) -> float:
+        """Seconds until allow() would next succeed: when the oldest hit leaves the window."""
+        now = time.monotonic()
+        with self._lock:
+            hits = self._hits[key]
+            while hits and now - hits[0] > window_seconds:
+                hits.popleft()
+            if len(hits) < limit:
+                return 0.0
+            return max(0.0, hits[0] + window_seconds - now)
+
     def reset(self) -> None:
         with self._lock:
             self._hits.clear()

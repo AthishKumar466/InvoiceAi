@@ -149,6 +149,18 @@
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-pulse-ring: pulse-ring 1.5s var(--ease-out) infinite;
   --animate-flash: flash 1.1s var(--ease-out);
+  --animate-flow: flow 0.9s linear infinite;
+}
+
+/* Data moving along a pipeline connector: a dashed stripe that travels forward. */
+@keyframes flow {
+  from { background-position: 0 0; }
+  to { background-position: 14px 0; }
+}
+
+@keyframes flow-down {
+  from { background-position: 0 0; }
+  to { background-position: 0 14px; }
 }
 
 @keyframes shimmer {

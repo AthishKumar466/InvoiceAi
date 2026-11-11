@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react"
 import { Route, Routes } from "react-router-dom"
 import { AppShell } from "@/components/layout/AppShell"
 import { Skeleton } from "@/components/shared/primitives"
+import { DatasetProvider } from "@/hooks/useDataset"
 import { useSession } from "@/hooks/useReviewer"
 import SignInPage from "@/pages/SignIn"
 
@@ -35,6 +36,7 @@ export default function App() {
   if (isLoading) return null
   if (session?.access_required && !session.authenticated) return <SignInPage />
   return (
+    <DatasetProvider>
     <AppShell>
       <Suspense fallback={<PageFallback />}>
         <Routes>
@@ -55,5 +57,6 @@ export default function App() {
         </Routes>
       </Suspense>
     </AppShell>
+    </DatasetProvider>
   )
 }

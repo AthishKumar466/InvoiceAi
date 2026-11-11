@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     max_gemini_calls_per_day: int = 30
     # Smooths bursts, such as many uploads at once, so they cannot all reach Google together.
     max_gemini_calls_per_minute: int = 5
+    # How long a document may wait for a per-minute slot before the local parser reads it
+    # instead. Waiting keeps a batch of uploads on Gemini; it never applies to the daily limit.
+    gemini_queue_wait_seconds: int = 75
     gemini_timeout_seconds: int = 45
     # Only tests set this, to point the real SDK at a local mock server.
     gemini_base_url: str | None = None
@@ -43,7 +46,9 @@ class Settings(BaseSettings):
     database_url: str = ""
     data_dir: Path = PROJECT_ROOT / "data"
 
-    storage_backend: Literal["local", "supabase"] = "local"
+    # local: a folder on disk. database: inside the app's database, so a host with a
+    # temporary disk loses nothing. supabase: a private Supabase Storage bucket.
+    storage_backend: Literal["local", "database", "supabase"] = "local"
     supabase_url: str = ""
     supabase_service_key: SecretStr | None = None
     supabase_bucket: str = "invoices"

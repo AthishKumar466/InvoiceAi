@@ -1,8 +1,9 @@
-import { AlertTriangle, CheckCircle2, CircleHelp, PencilLine, XCircle } from "lucide-react"
+import { AlertTriangle, CheckCircle2, CircleHelp, Database, PencilLine, XCircle } from "lucide-react"
+import { ERROR_LABELS } from "@/components/run/model"
 import { Card, CardHeader } from "@/components/shared/primitives"
 import { MethodBadge, Pill, SourceBadge } from "@/components/shared/status"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { dateShort, money, quantity } from "@/lib/format"
+import { dateShort, duration, modelLabel, money, quantity } from "@/lib/format"
 import type { EvidenceBlock, FieldEvidence, InvoiceDetail } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import type { Highlight } from "./PdfViewer"
@@ -186,14 +187,33 @@ function ExtractionProvenance({ invoice }: { invoice: InvoiceDetail }) {
       <CardHeader title="How this was read" subtitle="The source of every value, and how far it can be trusted" />
       <div className="space-y-2.5 px-4 pb-3.5 text-sm">
         <div className="flex flex-wrap items-center gap-1.5">
-          <SourceBadge source={invoice.extraction_source} />
+          <SourceBadge source={invoice.extraction_source} model={invoice.extraction_model} />
           <MethodBadge method={invoice.extraction_method} />
-          {invoice.extraction_model && <Pill>{invoice.extraction_model}</Pill>}
+          {invoice.dataset_name && <Pill icon={Database}>Checked against {invoice.dataset_name}</Pill>}
           {evidence.ocr_confidence !== null && <Pill>OCR {evidence.ocr_confidence}% mean</Pill>}
           <Pill tone={BANDS[evidence.band]}>
             Evidence score {evidence.score}
           </Pill>
         </div>
+        {(evidence.ai_attempts?.length ?? 0) > 0 && (
+          <ol className="space-y-1 rounded-md bg-surface-muted px-3 py-2 text-xs" aria-label="Requests made to Gemini">
+            {evidence.ai_attempts!.map((attempt, index) => (
+              <li key={index} className="flex items-center gap-2">
+                {attempt.outcome === "ok" ? (
+                  <CheckCircle2 className="size-3.5 shrink-0 text-success" aria-hidden />
+                ) : (
+                  <XCircle className="size-3.5 shrink-0 text-danger" aria-hidden />
+                )}
+                <span className="font-medium text-ink">{modelLabel(attempt.model)}</span>
+                <span className="text-ink-4">{attempt.role === "main" ? "main model" : "backup model"}</span>
+                <span className="ml-auto text-ink-2">
+                  {attempt.outcome === "ok" ? "Read the fields" : (ERROR_LABELS[attempt.outcome] ?? "Failed")}
+                  <span className="tnum text-ink-4"> · {duration(attempt.ms)}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
         {evidence.fallback_reason && (
           <p className="text-ink-2">
             {evidence.fallback_reason} The local parser read this document instead. It uses layout rules, not AI.

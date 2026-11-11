@@ -1,7 +1,8 @@
-"""Document storage: local disk, or a private Supabase Storage bucket."""
+"""Document storage: local disk, the app's own database, or a private Supabase Storage bucket."""
 from __future__ import annotations
 
 import httpx
+from sqlalchemy.exc import IntegrityError
 
 from .config import get_settings
 
@@ -11,8 +12,41 @@ def storage_key(sha256: str) -> str:
     return f"{sha256[:2]}/{sha256}.pdf"
 
 
+def _save_in_database(key: str, data: bytes) -> None:
+    from .db import get_session_factory
+    from .models import StoredDocument
+
+    session = get_session_factory()()
+    try:
+        if session.get(StoredDocument, key) is None:
+            session.add(StoredDocument(key=key, data=data, size=len(data)))
+            session.commit()
+    except IntegrityError:
+        # The same file stored by a simultaneous upload: the content is identical by its hash.
+        session.rollback()
+    finally:
+        session.close()
+
+
+def _load_from_database(key: str) -> bytes:
+    from .db import get_session_factory
+    from .models import StoredDocument
+
+    session = get_session_factory()()
+    try:
+        document = session.get(StoredDocument, key)
+        if document is None:
+            raise FileNotFoundError(key)
+        return document.data
+    finally:
+        session.close()
+
+
 def save_document(key: str, data: bytes) -> None:
     settings = get_settings()
+    if settings.storage_backend == "database":
+        _save_in_database(key, data)
+        return
     if settings.storage_backend == "supabase":
         response = httpx.post(
             f"{settings.supabase_url.rstrip('/')}/storage/v1/object/{settings.supabase_bucket}/{key}",
@@ -28,6 +62,8 @@ def save_document(key: str, data: bytes) -> None:
 
 def load_document(key: str) -> bytes:
     settings = get_settings()
+    if settings.storage_backend == "database":
+        return _load_from_database(key)
     if settings.storage_backend == "supabase":
         response = httpx.get(
             f"{settings.supabase_url.rstrip('/')}/storage/v1/object/authenticated/{settings.supabase_bucket}/{key}",

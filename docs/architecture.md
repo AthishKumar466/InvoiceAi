@@ -16,6 +16,30 @@ The model's output is not simply trusted either. Each value is searched for on t
 and the invoice's own arithmetic is recalculated. A value the page does not support sends
 the invoice to a person, however confident the model was.
 
+## Whose data an invoice is checked against
+
+Invoices are checked against one company's **procurement dataset**: its vendor master, its
+purchase orders and their lines. The demo company ships with the app. A client brings their
+own by uploading one Excel workbook with three sheets (Vendors, Purchase orders, PO lines).
+
+- **Upload is all or nothing.** Every row of every sheet is validated first, including the
+  links between sheets (a PO's vendor must be on the Vendors sheet, a line's PO on the
+  Purchase orders sheet). The dataset and all its rows are then written in one transaction.
+  A preview shows the result before anything is saved.
+- **The browser says which dataset it is working in** with an `X-Dataset-Id` header on every
+  request. Lists, analytics, exceptions and the duplicate warning follow it.
+- **An invoice records its dataset at upload**, in `invoices.dataset_id`. Processing, review
+  and reprocessing all use that recorded dataset, never whatever someone has selected since,
+  so a decision can always be traced to the data it was made with.
+- **The rules only look inside that dataset.** Vendor lookup, PO lookup and duplicate
+  detection are all filtered by it, so two companies can both have a `VEN-001` or a
+  `PO-2026-0201` without either seeing the other's.
+- **Codes stay the company's own.** A vendor keeps its code (`SUP-101`) for display, and an
+  internal key (`ds2-SUP-101`) keeps keys unique across companies. The demo dataset's codes
+  double as keys, so the demo data reads naturally.
+- **Data behind a decision is kept.** A dataset that any invoice was checked against cannot
+  be deleted. Any dataset can be exported in the upload format, edited, and uploaded again.
+
 ## Process map
 
 ```mermaid
@@ -130,6 +154,16 @@ Stages often finish in milliseconds. The page reveals real events in their real 
 most one every 170 ms, so people can read them. The times shown are always the server's
 measurements. With reduced motion on, there is no pacing at all.
 
+Some stages also record **steps inside the stage**, as `progress` events that never change
+the stage's status. Field extraction uses them to say which model is working: the request
+sent to the main model, a failure and the handover to the backup model, a wait for a
+per-minute slot, a cached result, or the switch to the local parser. The view draws them as
+a ladder of readers (main model, backup model, local parser), each with its live state and
+timing, and the event log lists every stored event with the server's timestamp.
+
+The page draws the pipeline as four steps: read the document (stages 1 to 3), extract the
+fields (stage 4), check the data against the dataset (stages 5 to 8), decide (stage 9).
+
 ## Exact money
 
 SQLite has no exact numeric type: a `NUMERIC` column quietly becomes a float. So money and
@@ -157,8 +191,13 @@ Ten core tables: `vendors`, `purchase_orders`, `po_line_items`, `invoices`,
 `invoice_line_items`, `processing_runs`, `processing_events`, `validation_results`,
 `decisions`, `review_actions`.
 
-Five supporting tables: `audit_events`, `invoice_exceptions`, `po_allocations` (the
-consumption ledger), `extraction_cache`, `api_usage`.
+Seven supporting tables: `procurement_datasets` (whose data a vendor, PO or invoice belongs
+to), `audit_events`, `invoice_exceptions`, `po_allocations` (the consumption ledger),
+`extraction_cache`, `api_usage`, and `schema_info`, which records the schema version.
+
+There is no migration framework. Every row is demonstration data that can be rebuilt, so when
+`SCHEMA_VERSION` changes, startup drops and recreates the tables and seeds again, keeping the
+Gemini cache and the usage counter. A production system would use Alembic migrations.
 
 Decisions are never overwritten. A new decision marks the previous one as superseded, so the
 full history survives.
@@ -172,6 +211,10 @@ full history survives.
 - One gate stands in front of every request to Google: extraction, retries, the connection test
   and the smoke test. It allows `MAX_GEMINI_CALLS_PER_MINUTE` calls a minute, held in memory, and
   `MAX_GEMINI_CALLS_PER_DAY` a day, taken with an atomic database update.
+- The per-minute limit queues rather than refuses: a document waits for the next free slot, for
+  up to `GEMINI_QUEUE_WAIT_SECONDS` (75), and the live view counts down. A batch of uploads is
+  therefore read by Gemini instead of spilling over to the local parser. The daily limit never
+  waits. The connection test never waits either.
 - Resetting the demo data keeps the cache and the usage count, so a reset can neither resend
   documents nor reset the daily allowance.
 - `store` is false, so the service keeps no copy of the interaction.

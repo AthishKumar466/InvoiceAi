@@ -69,6 +69,22 @@ def health():
     return {"status": "ok", "time": utcnow().isoformat(), "seeding": seeding.is_set()}
 
 
+@router.get("/health/deep")
+def deep_health(response: Response):
+    """Also proves the database answers. For an uptime monitor: its regular visits keep a
+    free host awake and count as activity on a free database, so neither goes to sleep."""
+    try:
+        with get_engine().connect() as connection:
+            connection.execute(text("select 1"))
+        database = "ok"
+    except Exception:
+        logger.warning("deep_health_database_unreachable")
+        database = "unreachable"
+        response.status_code = 503
+    return {"status": "ok" if database == "ok" else "degraded", "database": database,
+            "seeding": seeding.is_set(), "time": utcnow().isoformat()}
+
+
 @router.get("/health/ready")
 def ready(response: Response):
     """Ready once demo data is in place. Used by the end-to-end tests."""
@@ -151,7 +167,8 @@ def settings_status(db: Session = Depends(get_db)):
         },
         "database": _database_status(db),
         "storage": {"backend": settings.storage_backend,
-                    "location": "Local disk" if settings.storage_backend == "local" else "Private Supabase bucket"},
+                    "location": {"local": "Local disk", "database": "Inside the database",
+                                 "supabase": "Private Supabase bucket"}[settings.storage_backend]},
         "ocr": {"available": tesseract_available(), "version": _tesseract_version()},
         "limits": {"max_upload_mb": settings.max_upload_mb, "max_pdf_pages": settings.max_pdf_pages,
                    "uploads_per_minute": settings.uploads_per_minute, "uploads_per_day": settings.uploads_per_day},
@@ -175,7 +192,7 @@ def test_ai(request: Request):
     settings = get_settings()
     if not settings.gemini_configured:
         return {"ok": False, "message": "No Gemini API key is configured."}
-    refusal = reserve_gemini_call()
+    refusal = reserve_gemini_call(wait=False)
     if refusal is not None:
         return {"ok": False, "message": SAFE_MESSAGES[refusal]}
     # The client must be held in a variable. A temporary one is closed as soon as it is

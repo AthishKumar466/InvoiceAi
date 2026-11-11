@@ -94,7 +94,7 @@ export default function SettingsPage() {
         <p className="mb-3 flex items-center gap-2 rounded-lg border border-warning-line bg-warning-soft px-3.5 py-2.5 text-sm text-warning-ink">
           <TriangleAlert className="size-4 shrink-0" aria-hidden />
           This deployment keeps data on a temporary disk, so uploads and reviews are lost when the server restarts. Connect
-          PostgreSQL and Supabase Storage for permanent storage.
+          PostgreSQL with STORAGE_BACKEND=database for permanent storage.
         </p>
       )}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">

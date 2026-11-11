@@ -8,13 +8,14 @@ from threading import Lock
 from typing import Any
 
 import pymupdf
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import asc, desc, func, or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from .. import audit
 from ..config import SAMPLE_DATA_DIR, get_settings
+from ..datasets import HEADER, resolve
 from ..db import get_db
 from ..models import (
     AuditEvent,
@@ -22,6 +23,7 @@ from ..models import (
     Invoice,
     InvoiceException,
     ProcessingRun,
+    ProcurementDataset,
     PurchaseOrder,
     ReviewAction,
     ValidationResult,
@@ -33,6 +35,7 @@ from ..review import ReviewError, add_comment, apply_corrections, submit_review
 from ..security import check_upload_rate, read_session, require_reviewer
 from ..storage import load_document
 from . import serializers as views
+from .datasets import current_dataset
 
 router = APIRouter(prefix="/api/invoices", tags=["invoices"])
 
@@ -62,8 +65,13 @@ def _raise(error: ReviewError):
 
 
 @router.post("/upload", status_code=201)
-async def upload_invoice(request: Request, file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def upload_invoice(
+    request: Request, file: UploadFile = File(...), dataset_id: str | None = Form(None), db: Session = Depends(get_db),
+):
+    """dataset_id names the procurement data to check against. The page sends it
+    explicitly; without it the X-Dataset-Id header, then the default, is used."""
     check_upload_rate(request)
+    dataset = resolve(db, dataset_id or request.headers.get(HEADER))
     settings = get_settings()
     name = file.filename or ""
     if not name.lower().endswith(".pdf"):
@@ -75,9 +83,10 @@ async def upload_invoice(request: Request, file: UploadFile = File(...), db: Ses
         raise HTTPException(422, "This file is empty.")
     if not data.lstrip()[:5].startswith(b"%PDF-"):
         raise HTTPException(415, "This file is not a valid PDF.")
-    invoice, run = register_document(db, name, data, source="upload", actor=read_session(request) or "system")
+    invoice, run = register_document(db, name, data, source="upload", actor=read_session(request) or "system",
+                                     dataset=dataset)
     submit_processing(invoice.id, run.id)
-    return {"invoice_id": invoice.id, "run_id": run.id}
+    return {"invoice_id": invoice.id, "run_id": run.id, "dataset_id": dataset.id}
 
 
 def _samples() -> list[dict[str, Any]]:
@@ -114,14 +123,17 @@ def download_sample(key: str):
 
 
 @router.post("/samples/{key}/process", status_code=201)
-def process_sample(key: str, request: Request, db: Session = Depends(get_db)):
-    """Exactly what an upload does, with the file supplied by the server."""
+def process_sample(
+    key: str, request: Request, db: Session = Depends(get_db), dataset: ProcurementDataset = Depends(current_dataset),
+):
+    """Exactly what an upload does, with the file supplied by the server. It is checked
+    against the selected dataset, which may give a different result from the demo one."""
     check_upload_rate(request)
     entry, data = _sample_bytes(key)
     invoice, run = register_document(db, entry["file"].rsplit("/", 1)[-1], data, source="upload",
-                                     actor=read_session(request) or "system")
+                                     actor=read_session(request) or "system", dataset=dataset)
     submit_processing(invoice.id, run.id)
-    return {"invoice_id": invoice.id, "run_id": run.id}
+    return {"invoice_id": invoice.id, "run_id": run.id, "dataset_id": dataset.id}
 
 
 class HashCheck(BaseModel):
@@ -129,10 +141,12 @@ class HashCheck(BaseModel):
 
 
 @router.post("/check-hash")
-def check_hash(body: HashCheck, db: Session = Depends(get_db)):
-    """Lets the upload page warn about an exact resubmission before it happens."""
+def check_hash(body: HashCheck, db: Session = Depends(get_db), dataset: ProcurementDataset = Depends(current_dataset)):
+    """Lets the upload page warn about an exact resubmission before it happens. Like the
+    duplicate rules, it looks only at invoices of the same company."""
     matches = list(db.scalars(
-        select(Invoice).where(Invoice.file_sha256 == body.sha256.lower()).order_by(Invoice.submitted_at)
+        select(Invoice).where(Invoice.file_sha256 == body.sha256.lower(), Invoice.dataset_id == dataset.id)
+        .order_by(Invoice.submitted_at)
     ))
     return {"exists": bool(matches), "matches": [views.invoice_summary(item) for item in matches[:3]]}
 
@@ -140,6 +154,7 @@ def check_hash(body: HashCheck, db: Session = Depends(get_db)):
 @router.get("")
 def list_invoices(
     db: Session = Depends(get_db),
+    dataset: ProcurementDataset = Depends(current_dataset),
     q: str | None = None,
     status: str | None = None,
     source: str | None = None,
@@ -154,7 +169,7 @@ def list_invoices(
 ):
     query = select(Invoice).outerjoin(Vendor, Invoice.vendor_id == Vendor.id).outerjoin(
         PurchaseOrder, Invoice.po_id == PurchaseOrder.id
-    )
+    ).where(Invoice.dataset_id == dataset.id)
     if q and q.strip():
         like = f"%{q.strip()}%"
         query = query.where(or_(
@@ -189,12 +204,14 @@ def list_invoices(
 
 
 @router.get("/facets")
-def invoice_facets(db: Session = Depends(get_db)):
+def invoice_facets(db: Session = Depends(get_db), dataset: ProcurementDataset = Depends(current_dataset)):
     """Values for the Inbox filter menus."""
     vendors = db.execute(
-        select(Vendor.id, Vendor.name).join(Invoice, Invoice.vendor_id == Vendor.id).distinct().order_by(Vendor.name)
+        select(Vendor.id, Vendor.name).join(Invoice, Invoice.vendor_id == Vendor.id)
+        .where(Invoice.dataset_id == dataset.id).distinct().order_by(Vendor.name)
     ).all()
-    currencies = db.scalars(select(Invoice.currency).where(Invoice.currency.is_not(None)).distinct()).all()
+    currencies = db.scalars(select(Invoice.currency).where(
+        Invoice.currency.is_not(None), Invoice.dataset_id == dataset.id).distinct()).all()
     return {"vendors": [{"id": v.id, "name": v.name} for v in vendors], "currencies": sorted(currencies)}
 
 

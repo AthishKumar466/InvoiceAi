@@ -1,13 +1,20 @@
 # Render Blueprint for a free web service. See docs/deployment.md.
 #
-# Free instances have a temporary disk, so permanent data needs a separate database and
-# document store. Out of the box this runs as a self-seeding demo on that temporary disk.
-# To keep uploads, set DATABASE_URL and the SUPABASE_ values, and STORAGE_BACKEND=supabase.
+# Free instances have a temporary disk, so everything permanent lives in one free Supabase
+# PostgreSQL database: the records and the uploaded PDFs (STORAGE_BACKEND=database). The only
+# values to enter by hand are DATABASE_URL and GEMINI_API_KEY.
+#
+# The link opens without a password, so a reviewer gets straight in. Cost is still capped:
+# Gemini calls by MAX_GEMINI_CALLS_PER_DAY and uploads by the per-minute and daily limits. To
+# require a password, add APP_ACCESS_PASSWORD in the service's Environment settings.
 services:
   - type: web
     name: invoiceai
     runtime: docker
     plan: free
+    # Same region as the Supabase project, or every database query crosses an ocean.
+    # Singapore is closest to India; choose Southeast Asia (Singapore) in Supabase too.
+    region: singapore
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
@@ -27,16 +34,10 @@ services:
       - key: MAX_GEMINI_CALLS_PER_MINUTE
         value: "5"
       - key: STORAGE_BACKEND
-        value: local
+        value: database
       - key: SESSION_SECRET
         generateValue: true
       - key: GEMINI_API_KEY
         sync: false
-      - key: APP_ACCESS_PASSWORD
-        sync: false
       - key: DATABASE_URL
-        sync: false
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_SERVICE_KEY
         sync: false

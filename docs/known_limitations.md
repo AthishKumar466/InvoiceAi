@@ -6,12 +6,26 @@ Written honestly, so that nothing here comes as a surprise in the interview.
 
 | Item | Status | What closes it |
 |---|---|---|
-| The Docker image | Not built: Docker is not installed on the development machine | Deploying to Render builds it |
-| A public URL | Not deployed, because it needs your Render account | Follow `docs/deployment.md`, then test from another device |
-| Supabase Storage | Request format tested against a stub, never the live service | Deploying with Supabase |
+| The Docker image | Not built here: Docker is not installed on the development machine. Every Python package was confirmed to have a Linux build for Python 3.12, and the frontend lockfile includes the Linux builds of its tools | Deploying to Render builds it |
+| A public URL | Not deployed, because it needs your GitHub, Supabase and Render accounts | Follow `docs/deployment.md`, then test from another device |
 
 PostgreSQL itself is verified: the full backend suite passes on a real local PostgreSQL 18.
-Gemini is verified too: a live extraction on 9 November returned every field correctly.
+Gemini is verified too: a live extraction on 9 November returned every field correctly. The
+hosted configuration was rehearsed on 11 November: production mode on PostgreSQL with PDFs in
+the database, real Gemini, a scanned invoice (peak memory 305 MB of Render's 512 MB), and a
+restart with the local disk wiped that lost nothing.
+
+## Hosting
+
+- **Documents are stored in PostgreSQL.** Simple and durable for a demo, and it uses the free
+  500 MB: thousands of sample-sized PDFs. A larger system would use object storage; the app
+  still supports a Supabase Storage bucket (`STORAGE_BACKEND=supabase`), tested only against a stub.
+- **Free instances are small.** OCR on a scanned page can take several seconds on Render's free
+  CPU, so expect the OCR stage to be slower on the link than locally.
+- **The link stays awake only while the uptime monitor runs.** Without it, the first visit after
+  15 idle minutes waits about a minute, and the database pauses after a week.
+- **Render may restart a free service at any time.** A run in progress is then marked
+  interrupted and can be processed again; nothing else is lost.
 
 ## Gemini on the free tier
 
@@ -23,10 +37,28 @@ Gemini is verified too: a live extraction on 9 November returned every field cor
   it does, or when it times out or hits a rate limit, the document is sent once to the backup
   model, `gemini-3.5-flash`. Only if both fail does the local parser take over. A document never
   costs more than two requests.
-- **Bursts fall back to the local parser.** Google's free tier rate-limits quick bursts, and the
-  app's own limit is 5 calls a minute. Uploading ten invoices at once sends the later ones to the
-  local parser. The decisions are still correct, but they are labelled local, not Gemini. Upload
-  one at a time in the demo.
+- **Bursts wait.** The app allows 5 Gemini calls a minute, below Google's free-tier rate, so a
+  batch of uploads queues for slots and is read by Gemini, with the wait shown live. A document
+  waits at most 75 seconds (`GEMINI_QUEUE_WAIT_SECONDS`); after that the local parser reads it,
+  labelled as local. A 12-invoice batch therefore takes a few minutes.
+- **A slow main model costs up to 45 seconds before the backup is tried.** On 11 November
+  `gemini-3.8-flash` hung until the timeout and `gemini-3.6-flash` then answered in 3 seconds.
+  Lowering `GEMINI_TIMEOUT_SECONDS` hands over sooner, at the risk of giving up on a model that
+  was merely slow.
+
+## Procurement datasets
+
+- **No migrations.** A schema change rebuilds the demo database on startup (keeping the Gemini
+  cache and usage count). Uploaded datasets and invoices are lost when that happens, which is
+  acceptable for demonstration data only. Production would use Alembic.
+- **The bill-to company is not checked.** An invoice addressed to a different company is only
+  caught indirectly, by the vendor and PO checks. Checking it properly needs the company's own
+  name and tax ID stored with its dataset.
+- **No per-company permissions.** Anyone signed in can switch to and see any dataset. A real
+  multi-company system would tie datasets to users and roles.
+- **Spreadsheet formulas are read as their saved values.** A workbook saved by Excel or Google
+  Sheets has them; one written by a script without calculation may not.
+- **The audit trail is shared.** It lists events from every dataset, each naming its dataset.
 
 ## Scope
 

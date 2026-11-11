@@ -22,7 +22,7 @@ function VendorDrawer({ vendorId, onClose }: { vendorId: string | null; onClose:
       <SheetContent className="w-full gap-0 sm:max-w-[480px]">
         <SheetHeader className="border-b">
           <SheetTitle>{data?.name ?? "Vendor"}</SheetTitle>
-          <SheetDescription>{data?.id}</SheetDescription>
+          <SheetDescription>{data?.code}</SheetDescription>
         </SheetHeader>
         <div className="scroll-thin flex-1 space-y-5 overflow-y-auto p-4">
           {isLoading && <Skeleton className="h-40" />}
@@ -158,7 +158,7 @@ export default function VendorsPage() {
                       <button type="button" className="block max-w-full truncate rounded-sm text-left font-medium text-ink hover:text-blue">
                         {vendor.name}
                       </button>
-                      <span className="text-xs text-ink-3">{vendor.id}</span>
+                      <span className="text-xs text-ink-3">{vendor.code}</span>
                     </TableCell>
                     <TableCell className="hidden font-mono text-xs text-ink-2 md:table-cell">{vendor.tax_id ?? "—"}</TableCell>
                     <TableCell className="hidden text-ink-2 lg:table-cell">{vendor.country}</TableCell>

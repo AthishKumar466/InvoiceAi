@@ -266,7 +266,7 @@ def submit_review(
     data = ExtractedInvoice.model_validate(invoice.extraction)
     evidence = {name: FieldEvidence.model_validate(item)
                 for name, item in (invoice.evidence or {}).get("fields", {}).items()}
-    match, _ = match_purchase_order(session, data, invoice.vendor, evidence)
+    match, _ = match_purchase_order(session, data, invoice.vendor, evidence, invoice.dataset_id)
     if match.po is None:
         raise ReviewError(409, "An invoice cannot be approved without a purchase order. "
                                "Correct the PO reference first.")

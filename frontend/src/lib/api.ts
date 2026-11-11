@@ -1,6 +1,8 @@
 import type {
   AnalyticsDetails,
   AuditEvent,
+  BatchItem,
+  Dataset,
   ExceptionItem,
   ImportPreview,
   InvoiceDetail,
@@ -16,7 +18,42 @@ import type {
   SettingsStatus,
   Vendor,
   VendorDetail,
+  WorkbookPreview,
 } from "./types"
+
+// The procurement dataset this browser is working in. Every request names it in a
+// header, so lists, checks and new uploads all use the same company's data. Kept in
+// localStorage only as a convenience: the server falls back to the demo company if it
+// is missing or no longer exists.
+const DATASET_KEY = "invoiceai.dataset"
+let datasetId: number | null = readStoredDataset()
+
+function readStoredDataset(): number | null {
+  try {
+    const value = Number(window.localStorage.getItem(DATASET_KEY))
+    return Number.isInteger(value) && value > 0 ? value : null
+  } catch {
+    return null
+  }
+}
+
+export function currentDatasetId(): number | null {
+  return datasetId
+}
+
+export function setDatasetId(id: number | null): void {
+  datasetId = id
+  try {
+    if (id === null) window.localStorage.removeItem(DATASET_KEY)
+    else window.localStorage.setItem(DATASET_KEY, String(id))
+  } catch {
+    // Private windows can refuse storage. The choice then lasts until the page reloads.
+  }
+}
+
+function datasetHeaders(): Record<string, string> {
+  return datasetId === null ? {} : { "X-Dataset-Id": String(datasetId) }
+}
 
 export class ApiError extends Error {
   status: number
@@ -41,7 +78,11 @@ async function failure(response: Response): Promise<ApiError> {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
-    response = await fetch(path, { credentials: "same-origin", ...init })
+    response = await fetch(path, {
+      credentials: "same-origin",
+      ...init,
+      headers: { ...datasetHeaders(), ...(init?.headers as Record<string, string> | undefined) },
+    })
   } catch {
     throw new ApiError(0, "The server could not be reached.")
   }
@@ -100,6 +141,7 @@ export const api = {
   comment: (id: string, comment: string) => post(`/api/invoices/${id}/comments`, { comment }),
 
   run: (id: string) => request<RunState>(`/api/runs/${id}`),
+  batch: (ids: string[]) => request<{ items: BatchItem[] }>(`/api/runs/batch${query({ ids: ids.join(",") })}`),
   activeRuns: () =>
     request<{ runs: { id: string; invoice_id: string; status: string; current_stage: string | null; file_name: string }[] }>(
       "/api/runs/active",
@@ -116,6 +158,22 @@ export const api = {
   purchaseOrders: (params: { q?: string; status?: string; vendor_id?: string; page?: number; page_size?: number }) =>
     request<Paged<PurchaseOrder>>(`/api/purchase-orders${query(params)}`),
   purchaseOrder: (id: string) => request<PurchaseOrderDetail>(`/api/purchase-orders/${id}`),
+
+  datasets: () => request<{ items: Dataset[] }>("/api/datasets"),
+  previewDataset: (file: File, name?: string) => {
+    const form = new FormData()
+    form.append("file", file)
+    if (name !== undefined) form.append("name", name)
+    return request<WorkbookPreview>("/api/datasets/preview", { method: "POST", body: form })
+  },
+  createDataset: (file: File, name: string, description?: string) => {
+    const form = new FormData()
+    form.append("file", file)
+    form.append("name", name)
+    if (description) form.append("description", description)
+    return request<WorkbookPreview>("/api/datasets", { method: "POST", body: form })
+  },
+  deleteDataset: (id: number) => request<{ ok: boolean }>(`/api/datasets/${id}`, { method: "DELETE" }),
 
   importPreview: (kind: string, file: File) => upload<ImportPreview>("/api/procurement/import/preview", kind, file),
   importCommit: (kind: string, file: File) => upload<ImportPreview>("/api/procurement/import/commit", kind, file),
@@ -148,7 +206,9 @@ export function uploadInvoice(
   const promise = new Promise<{ invoice_id: string; run_id: string }>((resolve, reject) => {
     const form = new FormData()
     form.append("file", file)
+    if (datasetId !== null) form.append("dataset_id", String(datasetId))
     xhr.open("POST", "/api/invoices/upload")
+    for (const [name, value] of Object.entries(datasetHeaders())) xhr.setRequestHeader(name, value)
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100))
     }

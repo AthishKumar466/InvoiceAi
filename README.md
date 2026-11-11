@@ -28,7 +28,13 @@ never makes a decision, so every outcome can be explained and repeated.
 
 ## Key features
 
-- **Live run view.** Nine stages stream from real backend events, with server-measured times.
+- **Your own procurement data.** Upload a company's vendors, POs and PO lines as one Excel
+  workbook, validated in full before anything is saved, and choose which company's data
+  invoices are checked against. Each invoice records the dataset it was decided with.
+- **Live pipeline view.** Four steps and nine stages stream from real backend events, with
+  server-measured times, and it shows which model is reading: main, backup or local parser.
+- **Resilient AI reading.** If the main model is overloaded, slow or rate-limited, a backup
+  model takes over; batches queue for AI capacity instead of degrading.
 - **Evidence on the page.** Hover a field to highlight where it came from on the PDF.
 - **Deterministic rules.** 27 rule codes, each recording its evidence and calculation.
 - **Exact money.** `Decimal` throughout, with no floats on SQLite or PostgreSQL.
@@ -36,7 +42,9 @@ never makes a decision, so every outcome can be explained and repeated.
 - **Layered duplicate detection.** Separates confirmed, possible and legitimate.
 - **Human review.** Corrections re-run the rules and never approve by themselves.
 - **Append-only audit trail.** Hash-chained, so later edits are detectable.
-- **Procurement import.** CSV upload with preview and all-or-nothing commit.
+- **Batch upload.** Up to 12 PDFs at once, each followed live to its decision.
+- **Procurement import.** Whole datasets from Excel, or single record types from CSV, both
+  with a preview and an all-or-nothing commit.
 - **No cost.** The free tier is pinned in code, results are cached, and nothing paid is used.
 
 ## Architecture
@@ -48,7 +56,7 @@ Browser (React)  <-- REST and Server-Sent Events -->  FastAPI (one service)
                                                         |-- Rules engine: Python and Decimal
                                                         |-- Review and audit
                                                       SQLite or PostgreSQL
-                                                      Local disk or Supabase Storage
+                                                      PDFs on local disk, or in the database when hosted
 ```
 
 See [docs/architecture.md](docs/architecture.md).
@@ -178,7 +186,9 @@ Tests use a local mock of the Gemini API, so they spend no quota. Only `make smo
 
 ## Deployment
 
-The target is Render Free with Supabase Free, at no cost. See
+Render Free runs the app, one Supabase Free PostgreSQL database holds every record and PDF,
+and an UptimeRobot monitor keeps both awake, all at no cost and with no card. App and database
+are both in Singapore. Step by step, with the checks to run before submitting the link:
 [docs/deployment.md](docs/deployment.md).
 
 ## Security notes

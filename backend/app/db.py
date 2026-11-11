@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Iterator
 
-from sqlalchemy import BigInteger, DateTime, create_engine, event
+from sqlalchemy import BigInteger, DateTime, create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.types import TypeDecorator
@@ -160,7 +160,53 @@ def get_db() -> Iterator[Session]:
         session.close()
 
 
+# Raised whenever a table changes shape. There is no migration framework: every row in
+# this app is demonstration data that can be rebuilt, so an outdated database is
+# rebuilt instead of migrated. A production system would use Alembic migrations.
+SCHEMA_VERSION = 2
+# Survive a rebuild: the Gemini cache, so no document is ever sent twice, and the usage
+# counter, so a rebuild cannot hand out a fresh daily allowance.
+KEPT_TABLES = {"extraction_cache", "api_usage"}
+
+
 def create_all() -> None:
     from . import models  # noqa: F401  (registers the tables)
 
-    Base.metadata.create_all(get_engine())
+    engine = get_engine()
+    Base.metadata.create_all(engine)
+    with session_scope() as session:
+        info = session.get(models.SchemaInfo, 1)
+        if info is None:
+            session.add(models.SchemaInfo(id=1, version=SCHEMA_VERSION))
+        else:
+            info.version = SCHEMA_VERSION
+
+
+def drop_rebuildable() -> None:
+    """Drops every table except the kept ones, including tables from older versions."""
+    from . import models  # noqa: F401
+
+    engine = get_engine()
+    Base.metadata.drop_all(engine, tables=[t for t in Base.metadata.sorted_tables if t.name not in KEPT_TABLES])
+
+
+def schema_is_outdated() -> bool:
+    """True when the database holds tables from an older version of the schema."""
+    engine = get_engine()
+    tables = set(inspect(engine).get_table_names())
+    if "invoices" not in tables:
+        return False
+    if "schema_info" not in tables:
+        return True
+    with engine.connect() as connection:
+        version = connection.execute(text("select version from schema_info where id = 1")).scalar()
+    return version != SCHEMA_VERSION
+
+
+def prepare_database() -> bool:
+    """Creates the tables, first rebuilding an outdated schema. Returns True if rebuilt."""
+    rebuilt = schema_is_outdated()
+    if rebuilt:
+        drop_rebuildable()
+    create_all()
+    return rebuilt

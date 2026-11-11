@@ -40,6 +40,8 @@ def env(tmp_path, monkeypatch):
     # Pinned so a developer's .env cannot change what the tests expect.
     monkeypatch.setenv("GEMINI_MODEL", "gemini-3.6-flash")
     monkeypatch.setenv("GEMINI_FALLBACK_MODEL", "")
+    # Tests of the per-minute limit expect an immediate fallback unless they ask to queue.
+    monkeypatch.setenv("GEMINI_QUEUE_WAIT_SECONDS", "0")
     monkeypatch.setenv("MAX_GEMINI_CALLS_PER_DAY", "10")
     monkeypatch.setenv("MAX_GEMINI_CALLS_PER_MINUTE", "1000")
     monkeypatch.setenv("UPLOADS_PER_MINUTE", "1000")

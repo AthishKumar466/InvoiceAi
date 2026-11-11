@@ -434,3 +434,139 @@ def test_a_result_from_the_backup_is_cached_too(with_backup):
     process("D01")
     again = invoice_of(process("D02"))
     assert again.extraction_source == "cache" and len(with_backup.requests) == 2
+
+
+# The live view is told which model is working, step by step
+
+def progress_of(invoice_id: str) -> list[dict]:
+    from app.models import ProcessingEvent, ProcessingRun
+
+    s = db.get_session_factory()()
+    try:
+        run = s.scalar(select(ProcessingRun).where(ProcessingRun.invoice_id == invoice_id).order_by(ProcessingRun.started_at.desc()))
+        events = s.scalars(select(ProcessingEvent).where(ProcessingEvent.run_id == run.id, ProcessingEvent.status == "progress")
+                           .order_by(ProcessingEvent.seq))
+        return [{"message": e.message, **(e.data or {})} for e in events]
+    finally:
+        s.close()
+
+
+def test_each_attempt_is_reported_as_it_happens(gemini):
+    gemini.responses = [ok()]
+    steps = progress_of(process("D01"))
+    assert [step["kind"] for step in steps] == ["attempt", "attempt_ok"]
+    assert steps[0]["model"] == "gemini-3.6-flash" and steps[0]["role"] == "main" and steps[0]["mode"] == "text"
+    assert steps[0]["message"] == "Sending the document text to gemini-3.6-flash."
+    assert steps[1]["message"].startswith("gemini-3.6-flash returned the fields in")
+
+
+def test_a_handover_to_the_backup_is_visible_and_recorded(with_backup):
+    with_backup.responses = [OVERLOADED, ok()]
+    invoice_id = process("D01")
+    steps = progress_of(invoice_id)
+    assert [(s["kind"], s["model"]) for s in steps] == [
+        ("attempt", "gemini-3.6-flash"), ("attempt_failed", "gemini-3.6-flash"),
+        ("attempt", "gemini-3.5-flash"), ("attempt_ok", "gemini-3.5-flash"),
+    ]
+    assert steps[1]["error"] == "server" and steps[1]["next"] == "backup"
+    assert "temporarily unavailable" in steps[1]["message"] and "backup model" in steps[1]["message"]
+    invoice = invoice_of(invoice_id)
+    assert [(a["model"], a["outcome"]) for a in invoice.evidence["ai_attempts"]] == [
+        ("gemini-3.6-flash", "server"), ("gemini-3.5-flash", "ok"),
+    ]
+
+
+def test_the_completed_stage_names_the_backup(with_backup):
+    from app.models import ProcessingEvent
+
+    with_backup.responses = [OVERLOADED, ok()]
+    invoice_id = process("D01")
+    s = db.get_session_factory()()
+    event = s.scalar(select(ProcessingEvent).where(ProcessingEvent.stage == "field_extraction",
+                                                    ProcessingEvent.status == "completed"))
+    s.close()
+    assert "gemini-3.5-flash, the backup model, after gemini-3.6-flash was unavailable" in event.message
+    assert event.data["backup_used"] is True and len(event.data["attempts"]) == 2
+
+
+def test_a_cached_result_is_reported_as_no_call(gemini):
+    gemini.responses = [ok()]
+    process("D01")
+    steps = progress_of(process("D02"))
+    assert [s["kind"] for s in steps] == ["cache"] and "no API call" in steps[0]["message"]
+
+
+def test_falling_back_to_local_explains_why(gemini):
+    gemini.responses = [(401, {"error": {"code": 401, "message": "bad", "status": "UNAUTHENTICATED"}}, 0)]
+    steps = progress_of(process("D01"))
+    assert [s["kind"] for s in steps] == ["attempt", "attempt_failed", "local"]
+    assert steps[1]["next"] == "local" and steps[2]["reason"] == "invalid_key"
+    assert "local parser" in steps[2]["message"] and "rejected" in steps[2]["message"]
+
+
+# A burst waits for AI capacity instead of spilling over to the local parser
+
+def test_a_burst_queues_for_the_next_slot_and_stays_on_gemini(gemini, monkeypatch):
+    from app.extraction import service
+
+    monkeypatch.setattr(service, "MINUTE_WINDOW", 1)
+    monkeypatch.setenv("MAX_GEMINI_CALLS_PER_MINUTE", "1")
+    monkeypatch.setenv("GEMINI_QUEUE_WAIT_SECONDS", "5")
+    config.get_settings.cache_clear()
+    gemini.responses = [ok("D01"), ok("D03")]
+    process("D01")
+    second = process("D03")
+    assert invoice_of(second).extraction_source == "gemini", "it waited rather than falling back"
+    queued = [s for s in progress_of(second) if s["kind"] == "queue"]
+    assert queued and 0 < queued[0]["seconds"] <= 1.1 and queued[0]["limit"] == 1
+    assert "Waiting for AI capacity" in queued[0]["message"]
+
+
+def test_the_queue_gives_up_after_the_maximum_wait(gemini, monkeypatch):
+    monkeypatch.setenv("MAX_GEMINI_CALLS_PER_MINUTE", "1")
+    monkeypatch.setenv("GEMINI_QUEUE_WAIT_SECONDS", "1")
+    config.get_settings.cache_clear()
+    gemini.responses = [ok("D01"), ok("D03")]
+    process("D01")
+    second = invoice_of(process("D03"))
+    assert second.extraction_source == "local" and second.evidence["fallback_kind"] == "local_minute_limit"
+
+
+def test_the_daily_limit_never_waits(gemini, monkeypatch):
+    import time
+
+    monkeypatch.setenv("MAX_GEMINI_CALLS_PER_DAY", "1")
+    monkeypatch.setenv("MAX_GEMINI_CALLS_PER_MINUTE", "1")
+    monkeypatch.setenv("GEMINI_QUEUE_WAIT_SECONDS", "60")
+    config.get_settings.cache_clear()
+    gemini.responses = [ok("D01"), ok("D03")]
+    process("D01")
+    started = time.monotonic()
+    second = invoice_of(process("D03"))
+    assert time.monotonic() - started < 5
+    assert second.evidence["fallback_kind"] == "local_limit"
+
+
+def test_the_run_state_carries_activity_events_and_context(gemini):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+    from app.models import ProcessingRun
+
+    gemini.responses = [ok()]
+    invoice_id = process("D01")
+    s = db.get_session_factory()()
+    run_id = s.scalar(select(ProcessingRun.id).where(ProcessingRun.invoice_id == invoice_id))
+    s.close()
+    with TestClient(create_app()) as client:
+        state = client.get(f"/api/runs/{run_id}").json()
+        batch = client.get(f"/api/runs/batch?ids={run_id},missing").json()
+    extraction = next(stage for stage in state["stages"] if stage["key"] == "field_extraction")
+    assert [item["data"]["kind"] for item in extraction["activity"]] == ["attempt", "attempt_ok"]
+    assert extraction["status"] == "completed", "progress events never change a stage's status"
+    assert any(event["status"] == "progress" for event in state["events"])
+    assert state["context"]["dataset"]["name"] == "Demo company" and state["context"]["dataset"]["vendors"] == 10
+    assert state["context"]["ai"]["model"] == "gemini-3.6-flash" and state["context"]["ai"]["enabled"] is True
+    assert state["invoice"]["extraction_model"] == "gemini-3.6-flash"
+    assert [item["run_id"] for item in batch["items"]] == [run_id]
+    assert batch["items"][0]["invoice"]["status"] == "APPROVED"

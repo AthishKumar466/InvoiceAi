@@ -12,8 +12,9 @@ from sqlalchemy.orm import Session, joinedload
 
 from ..audit import verify_chain
 from ..db import get_db
-from ..models import AuditEvent, Invoice, InvoiceException
+from ..models import AuditEvent, Invoice, InvoiceException, ProcurementDataset
 from . import serializers as views
+from .datasets import current_dataset
 from .exceptions import TYPE_LABELS
 from .system import seeding
 
@@ -23,8 +24,10 @@ SCOPE = Query("all", pattern="^(all|seed|live)$")
 DECIDED = ("APPROVED", "NEEDS_REVIEW", "REJECTED")
 
 
-def _invoices(db: Session, scope: str) -> list[Invoice]:
-    query = select(Invoice).options(joinedload(Invoice.vendor), joinedload(Invoice.purchase_order))
+def _invoices(db: Session, scope: str, dataset: ProcurementDataset) -> list[Invoice]:
+    query = select(Invoice).where(Invoice.dataset_id == dataset.id).options(
+        joinedload(Invoice.vendor), joinedload(Invoice.purchase_order)
+    )
     if scope == "seed":
         query = query.where(Invoice.source == "seed")
     elif scope == "live":
@@ -76,10 +79,11 @@ def _vendors(invoices: list[Invoice]) -> list[dict]:
     return sorted(rows, key=lambda row: (row["invoices"], row["flagged"]), reverse=True)
 
 
-def _exceptions_open(db: Session, scope: str) -> list[dict]:
+def _exceptions_open(db: Session, scope: str, dataset: ProcurementDataset) -> list[dict]:
     query = (select(InvoiceException.exception_type, func.count())
              .join(Invoice, Invoice.id == InvoiceException.invoice_id)
-             .where(InvoiceException.status == "open").group_by(InvoiceException.exception_type))
+             .where(InvoiceException.status == "open", Invoice.dataset_id == dataset.id)
+             .group_by(InvoiceException.exception_type))
     if scope == "seed":
         query = query.where(Invoice.source == "seed")
     elif scope == "live":
@@ -90,11 +94,11 @@ def _exceptions_open(db: Session, scope: str) -> list[dict]:
 
 
 @router.get("/analytics/overview")
-def overview(scope: str = SCOPE, db: Session = Depends(get_db)):
-    invoices = _invoices(db, scope)
+def overview(scope: str = SCOPE, db: Session = Depends(get_db), dataset: ProcurementDataset = Depends(current_dataset)):
+    invoices = _invoices(db, scope, dataset)
     status = Counter(invoice.status for invoice in invoices)
     timed = [invoice.processing_ms for invoice in invoices if invoice.processing_ms is not None]
-    all_counts = Counter(db.scalars(select(Invoice.source)).all())
+    all_counts = Counter(db.scalars(select(Invoice.source).where(Invoice.dataset_id == dataset.id)).all())
     decided = sum(status[name] for name in DECIDED)
     return {
         "scope": scope,
@@ -110,14 +114,15 @@ def overview(scope: str = SCOPE, db: Session = Depends(get_db)):
         "avg_processing_ms": round(sum(timed) / len(timed)) if timed else None,
         "monthly": _monthly(invoices),
         "vendors": _vendors(invoices)[:6],
-        "exceptions": _exceptions_open(db, scope),
+        "exceptions": _exceptions_open(db, scope, dataset),
+        "dataset": {"id": dataset.id, "name": dataset.name, "source": dataset.source},
         "recent": [views.invoice_summary(invoice) for invoice in invoices[:8]],
     }
 
 
 @router.get("/analytics/details")
-def details(scope: str = SCOPE, db: Session = Depends(get_db)):
-    invoices = _invoices(db, scope)
+def details(scope: str = SCOPE, db: Session = Depends(get_db), dataset: ProcurementDataset = Depends(current_dataset)):
+    invoices = _invoices(db, scope, dataset)
     status = Counter(invoice.status for invoice in invoices)
     decided = sum(status[name] for name in DECIDED)
 
@@ -144,7 +149,7 @@ def details(scope: str = SCOPE, db: Session = Depends(get_db)):
         "processing_by_month": [{"month": month, "avg_ms": round(sum(values) / len(values)), "invoices": len(values)}
                                 for month, values in sorted(monthly_time.items())],
         "vendors": _vendors(invoices),
-        "exceptions": _exceptions_open(db, scope),
+        "exceptions": _exceptions_open(db, scope, dataset),
         "extraction_sources": [{"source": key, "count": value} for key, value in
                                Counter(item.extraction_source for item in invoices if item.extraction_source).most_common()],
     }

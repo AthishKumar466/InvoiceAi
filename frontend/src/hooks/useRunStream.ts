@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
 import { api } from "@/lib/api"
-import type { RunEvent, RunState, StageState } from "@/lib/types"
+import type { Activity, RunEvent, RunState, StageState } from "@/lib/types"
 
 const FINISHED = new Set(["completed", "failed", "interrupted"])
 // Events can arrive faster than anyone can read them, because many stages take
@@ -12,6 +12,11 @@ const REVEAL_GAP_MS = 170
 export function applyEvent(stages: StageState[], event: RunEvent): StageState[] {
   return stages.map((stage) => {
     if (stage.key !== event.stage) return stage
+    if (event.status === "progress") {
+      // A step inside the stage, such as a model being asked. The stage itself is unchanged.
+      const step = { message: event.message, data: event.data as Activity["data"], at: event.created_at }
+      return { ...stage, activity: [...stage.activity, step] }
+    }
     if (event.status === "running") {
       return { ...stage, status: "running", message: event.message, started_at: event.created_at }
     }
@@ -26,11 +31,24 @@ export function applyEvent(stages: StageState[], event: RunEvent): StageState[] 
   })
 }
 
+export function applyToRun(run: RunState, event: RunEvent): RunState {
+  return { ...run, stages: applyEvent(run.stages, event), events: [...run.events, event] }
+}
+
 function blank(stages: StageState[]): StageState[] {
   return stages.map((stage) =>
     stage.status === "not_rerun"
       ? stage
-      : { ...stage, status: "waiting", started_at: null, finished_at: null, duration_ms: null, message: null, data: null },
+      : {
+          ...stage,
+          status: "waiting",
+          started_at: null,
+          finished_at: null,
+          duration_ms: null,
+          message: null,
+          data: null,
+          activity: [],
+        },
   )
 }
 
@@ -84,7 +102,7 @@ export function useRunStream(runId: string, replay: boolean, reducedMotion: bool
       if (cancelled) return
       const next = queue.shift()
       if (next) {
-        setRun((current) => (current ? { ...current, stages: applyEvent(current.stages, next) } : current))
+        setRun((current) => (current ? applyToRun(current, next) : current))
         revealer = setTimeout(reveal, reducedMotion ? 0 : REVEAL_GAP_MS)
       } else if (streamDone) {
         void finish()
@@ -130,7 +148,7 @@ export function useRunStream(runId: string, replay: boolean, reducedMotion: bool
         setRun(state)
         return
       }
-      setRun(shouldReplay ? { ...state, status: "running", stages: blank(state.stages) } : state)
+      setRun(shouldReplay ? { ...state, status: "running", stages: blank(state.stages), events: [] } : state)
       setLive(true)
 
       const after = shouldReplay ? 0 : state.last_seq

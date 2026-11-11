@@ -24,7 +24,10 @@ export interface InvoiceSummary {
   file_name: string
   extraction_source: string | null
   extraction_method: string | null
+  extraction_model: string | null
   evidence_score: number | null
+  dataset_id: number
+  dataset_name: string | null
   submitted_at: string
   decided_at: string | null
   processing_ms: number | null
@@ -54,6 +57,15 @@ export interface EvidenceBlock {
   fallback_reason: string | null
   fallback_kind: string | null
   mode: string | null
+  ai_attempts?: AiAttempt[]
+}
+
+/** One request to Google for a document: which model, as main or backup, and how it went. */
+export interface AiAttempt {
+  model: string
+  role: "main" | "backup"
+  outcome: string
+  ms: number
 }
 
 export interface DecisionReason {
@@ -107,6 +119,7 @@ export interface PurchaseOrder {
   id: number
   po_number: string
   vendor_id: string
+  vendor_code: string
   vendor_name: string
   po_date: string
   valid_until: string
@@ -185,6 +198,9 @@ export interface ExceptionItem {
 
 export interface Vendor {
   id: string
+  /** The vendor ID as the company knows it. id is an internal key. */
+  code: string
+  dataset_id: number
   name: string
   tax_id: string | null
   address: string
@@ -224,7 +240,6 @@ export interface InvoiceDetail extends InvoiceSummary {
   page_count: number | null
   file_size: number
   file_sha256: string
-  extraction_model: string | null
   extraction: Record<string, unknown> | null
   evidence: EvidenceBlock | null
   line_items: InvoiceLine[]
@@ -251,6 +266,26 @@ export interface StageData {
   [key: string]: unknown
 }
 
+/** A step inside a running stage, such as a model being asked or a wait for capacity. */
+export interface ActivityData {
+  kind: "attempt" | "attempt_failed" | "attempt_ok" | "cache" | "queue" | "local"
+  model?: string
+  role?: "main" | "backup"
+  mode?: "text" | "pdf"
+  error?: string
+  next?: "retry" | "backup" | "local"
+  ms?: number
+  seconds?: number
+  limit?: number
+  reason?: string
+}
+
+export interface Activity {
+  message: string
+  data: ActivityData | null
+  at: string
+}
+
 export interface StageState {
   key: string
   label: string
@@ -260,6 +295,12 @@ export interface StageState {
   duration_ms: number | null
   message: string | null
   data: StageData | null
+  activity: Activity[]
+}
+
+export interface RunContext {
+  dataset: { id: number; name: string; source: string; vendors: number; purchase_orders: number; po_lines: number } | null
+  ai: { enabled: boolean; model: string; backup_model: string | null; per_minute_limit: number }
 }
 
 export interface RunState {
@@ -272,18 +313,63 @@ export interface RunState {
   finished_at: string | null
   error: string | null
   stages: StageState[]
+  events: RunEvent[]
   last_seq: number
   invoice: InvoiceSummary
+  context: RunContext
 }
 
 export interface RunEvent {
   seq: number
   stage: string
-  status: StageStatus
+  status: StageStatus | "progress"
   message: string
   data: StageData | null
   duration_ms: number | null
   created_at: string
+}
+
+export interface BatchItem {
+  run_id: string
+  status: RunState["status"]
+  current_stage: string | null
+  latest_message: string | null
+  latest_kind: ActivityData["kind"] | null
+  invoice: InvoiceSummary
+}
+
+export interface Dataset {
+  id: number
+  name: string
+  description: string | null
+  source: "demo" | "upload"
+  file_name: string | null
+  created_by: string
+  created_at: string
+  vendors: number
+  purchase_orders: number
+  po_lines: number
+  invoices: number
+  deletable: boolean
+}
+
+export interface ImportIssue {
+  sheet?: string | null
+  row: number
+  column: string | null
+  message: string
+}
+
+export interface WorkbookPreview {
+  valid: boolean
+  file_name: string | null
+  suggested_name: string
+  sheets: { kind: string; label: string; title: string | null; row_count: number; error_count: number; rows: Record<string, unknown>[] }[]
+  errors: ImportIssue[]
+  error_total: number
+  warnings: ImportIssue[]
+  name_problem: string | null
+  dataset: Dataset | null
 }
 
 export interface CurrencyValue {
@@ -414,8 +500,8 @@ export interface ImportPreview {
   committed: boolean
   row_count: number
   rows: Record<string, unknown>[]
-  errors: { row: number; column: string | null; message: string }[]
-  warnings: { row: number; column: string | null; message: string }[]
+  errors: ImportIssue[]
+  warnings: ImportIssue[]
 }
 
 export interface SessionState {

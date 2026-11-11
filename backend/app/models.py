@@ -15,6 +15,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -34,13 +35,51 @@ Quantity = ScaledDecimal(4)
 Percent = ScaledDecimal(4)
 
 
+class SchemaInfo(Base):
+    """One row recording the schema version, so an outdated database is recognised."""
+
+    __tablename__ = "schema_info"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version: Mapped[int] = mapped_column(Integer)
+
+
+class ProcurementDataset(Base):
+    """One company's procurement data: its vendor master, POs and PO lines.
+
+    Every invoice is checked against exactly one dataset, recorded on the invoice, so a
+    decision can always be traced to the data it was made with. The demo dataset ships
+    with the app; others come from uploaded spreadsheets.
+    """
+
+    __tablename__ = "procurement_datasets"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(120), unique=True)
+    description: Mapped[str | None] = mapped_column(String(300))
+    source: Mapped[str] = mapped_column(String(16), default="upload")
+    file_name: Mapped[str | None] = mapped_column(String(255))
+    file_sha256: Mapped[str | None] = mapped_column(String(64))
+    created_by: Mapped[str] = mapped_column(String(120), default="system")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    __table_args__ = (
+        CheckConstraint("source in ('demo','upload')", name="ck_dataset_source"),
+    )
+
+
 class Vendor(Base):
     __tablename__ = "vendors"
 
-    id: Mapped[str] = mapped_column(String(16), primary_key=True)
+    # Internal key. The demo dataset keeps the codes as keys; uploaded datasets prefix
+    # them, because two companies may both have a vendor called VEN-001.
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    # The vendor ID as the company knows it, shown everywhere in the interface.
+    code: Mapped[str] = mapped_column(String(40))
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("procurement_datasets.id"), index=True)
     name: Mapped[str] = mapped_column(String(200))
     name_normalized: Mapped[str] = mapped_column(String(200), index=True)
-    tax_id: Mapped[str | None] = mapped_column(String(32), unique=True)
+    tax_id: Mapped[str | None] = mapped_column(String(32))
     address: Mapped[str] = mapped_column(String(300), default="")
     country: Mapped[str] = mapped_column(String(2))
     allowed_currencies: Mapped[list[str]] = mapped_column(JSON, default=list)
@@ -55,6 +94,8 @@ class Vendor(Base):
 
     __table_args__ = (
         CheckConstraint("status in ('approved','pending','blocked')", name="ck_vendor_status"),
+        UniqueConstraint("dataset_id", "code", name="uq_vendor_code"),
+        UniqueConstraint("dataset_id", "tax_id", name="uq_vendor_tax_id"),
     )
 
 
@@ -62,7 +103,8 @@ class PurchaseOrder(Base):
     __tablename__ = "purchase_orders"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    po_number: Mapped[str] = mapped_column(String(40), unique=True)
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("procurement_datasets.id"), index=True)
+    po_number: Mapped[str] = mapped_column(String(40))
     po_number_normalized: Mapped[str] = mapped_column(String(40), index=True)
     vendor_id: Mapped[str] = mapped_column(ForeignKey("vendors.id"), index=True)
     po_date: Mapped[date] = mapped_column(Date)
@@ -91,6 +133,7 @@ class PurchaseOrder(Base):
             "status in ('approved','pending_approval','closed','cancelled')",
             name="ck_po_status",
         ),
+        UniqueConstraint("dataset_id", "po_number", name="uq_po_number"),
     )
 
 
@@ -124,6 +167,8 @@ class Invoice(Base):
     storage_key: Mapped[str] = mapped_column(String(300))
     page_count: Mapped[int | None] = mapped_column(Integer)
     source: Mapped[str] = mapped_column(String(16), default="upload", index=True)
+    # The procurement data this invoice is checked against. Fixed at upload.
+    dataset_id: Mapped[int] = mapped_column(ForeignKey("procurement_datasets.id"), index=True)
     status: Mapped[str] = mapped_column(String(20), default="RECEIVED", index=True)
     # Set when a correction has cleared every rule and a person must still confirm.
     review_state: Mapped[str | None] = mapped_column(String(30))
@@ -157,6 +202,7 @@ class Invoice(Base):
 
     vendor: Mapped[Vendor | None] = relationship()
     purchase_order: Mapped[PurchaseOrder | None] = relationship()
+    dataset: Mapped[ProcurementDataset] = relationship()
     line_items: Mapped[list["InvoiceLineItem"]] = relationship(
         back_populates="invoice",
         cascade="all, delete-orphan",
@@ -386,6 +432,22 @@ class ExtractionCache(Base):
     __table_args__ = (
         UniqueConstraint("file_sha256", "provider", "model", name="uq_extraction_cache"),
     )
+
+
+class StoredDocument(Base):
+    """An uploaded PDF, when documents are kept in the database (STORAGE_BACKEND=database).
+
+    Keyed by content hash, so the same file is stored once however often it is uploaded.
+    For a demo-sized volume this keeps every byte in the one managed database, with nothing
+    else to configure. A larger system would use object storage.
+    """
+
+    __tablename__ = "documents"
+
+    key: Mapped[str] = mapped_column(String(80), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    size: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
 class ApiUsage(Base):

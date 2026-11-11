@@ -1,21 +1,26 @@
 # Acceptance checklist
 
-Status of every item in the project brief, as tested on 6 November 2026. An item is ticked
-only if it was actually exercised.
+Status of every item in the project brief, as first tested on 6 November 2026 and re-tested
+on 11 November after adding procurement datasets, the live model view and the AI queue. An item
+is ticked only if it was actually exercised.
 
 **Tests on the final code**
 
 | Suite | Result |
 |---|---|
-| Backend, on SQLite | 247 passed |
-| Backend, on real PostgreSQL 18 | 247 passed |
-| Frontend unit tests | 22 passed |
-| Browser end-to-end tests, in real Chromium | 21 passed |
+| Backend, on SQLite | 292 passed |
+| Backend, on real PostgreSQL 18 | 292 passed |
+| Frontend unit tests | 28 passed |
+| Browser end-to-end tests, in real Chromium | 23 passed |
 | Dataset validation, including byte-identical regeneration | Passed |
 | Clean checkout built and run from nothing | Passed |
 | Hosted-mode rehearsal: PostgreSQL, password, restart | Passed |
 | Live Gemini smoke test, 9 November | Passed on `gemini-3.6-flash`: every field correct in 14.8s. `gemini-3.8-flash` answered 503, "high demand". |
 | Live end to end, 11 November | Fresh app, real Gemini, all 10 demo invoices uploaded through the API: 10 of 10 decisions correct. 8 read by Gemini (2 of them by the backup model, after a 503 and a rate limit on the main one), 2 by the local parser after Google rate-limited the burst. `gemini-3.8-flash` still answered 503. |
+| Client spreadsheet in the browser, 11 November | The sample client workbook uploaded through the dialog, previewed as valid and saved as a dataset. With real Gemini, the happy-path invoice went to review against it (toner +8.97% over the client's PO price) and the clean scan was approved. |
+| Hosted rehearsal, 11 November | Production mode on PostgreSQL with PDFs stored in the database: seeded, real Gemini read a text and a scanned invoice, peak memory 305 MB. Restarted with the local disk wiped: all invoices, PDFs, previews and cached results survived. |
+| Linux build check, 11 November | All 63 pinned Python packages downloaded as Linux wheels for Python 3.12; the frontend lockfile has the Linux builds of Rolldown, Tailwind, LightningCSS and TypeScript. |
+| Live backup handover in the browser, 11 November | With `gemini-3.8-flash` as the main model on a scratch copy, the view showed it reading, then timing out at 45.4s, then `gemini-3.6-flash` reading the invoice in 3.0s. The invoice was approved. |
 
 ## Functionality
 
@@ -38,6 +43,10 @@ only if it was actually exercised.
 - [x] Human review works
 - [x] Audit trail persists, across a restart
 - [x] Dashboard uses real database records
+- [x] A client's procurement spreadsheet becomes a dataset, validated in full first
+- [x] Invoices are checked only against the dataset recorded at upload
+- [x] The live view shows which model is reading, and any handover to the backup
+- [x] A batch of uploads queues for AI capacity and each invoice is followed to its decision
 - [x] Live processing updates are genuine
 - [x] Errors are handled gracefully
 

@@ -1,15 +1,29 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Loader2, Upload, X } from "lucide-react"
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Database,
+  Download,
+  FileSpreadsheet,
+  Loader2,
+  Plus,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import { useRef, useState } from "react"
 import { toast } from "sonner"
-import { Card, CardHeader, PageHeader, SegmentedControl } from "@/components/shared/primitives"
+import { Card, CardHeader, PageHeader, SegmentedControl, Skeleton } from "@/components/shared/primitives"
+import { Pill } from "@/components/shared/status"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { useDataset } from "@/hooks/useDataset"
 import { useReviewer } from "@/hooks/useReviewer"
 import { api } from "@/lib/api"
-import { fileSize } from "@/lib/format"
-import type { ImportPreview } from "@/lib/types"
+import { dateShort, fileSize } from "@/lib/format"
+import type { Dataset, ImportPreview } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 type Kind = "vendors" | "purchase_orders" | "po_line_items"
@@ -26,10 +40,144 @@ function display(value: unknown): string {
   return String(value)
 }
 
+function DatasetList() {
+  const { datasets, current, select, openUpload } = useDataset()
+  const { ensureReviewer } = useReviewer()
+  const queryClient = useQueryClient()
+  const [doomed, setDoomed] = useState<Dataset | null>(null)
+
+  const remove = useMutation({
+    mutationFn: (dataset: Dataset) => api.deleteDataset(dataset.id),
+    onSuccess: async (_, dataset) => {
+      setDoomed(null)
+      await queryClient.invalidateQueries({ queryKey: ["datasets"] })
+      void queryClient.invalidateQueries({ queryKey: ["audit"] })
+      toast.success(`${dataset.name} was deleted`)
+    },
+    onError: (failure) => toast.error("Could not delete", { description: failure.message }),
+  })
+
+  return (
+    <Card>
+      <CardHeader
+        title="Company datasets"
+        subtitle="Each is one company's vendors and purchase orders. Invoices are checked against the one in use."
+        actions={
+          <Button size="sm" onClick={openUpload}>
+            <Plus />
+            <span className="hidden sm:inline">New from a spreadsheet</span>
+            <span className="sm:hidden">New</span>
+          </Button>
+        }
+      />
+      {!datasets ? (
+        <div className="space-y-2 px-4 pb-4">
+          <Skeleton className="h-14" />
+          <Skeleton className="h-14" />
+        </div>
+      ) : (
+        <ul className="divide-y divide-line border-t">
+          {datasets.map((dataset) => {
+            const inUse = dataset.id === current?.id
+            return (
+              <li key={dataset.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3", inUse && "bg-blue-soft/40")}>
+                <span
+                  className={cn(
+                    "flex size-9 shrink-0 items-center justify-center rounded-md",
+                    inUse ? "bg-blue text-white" : "bg-sunken text-ink-3",
+                  )}
+                >
+                  <Database className="size-4" aria-hidden />
+                </span>
+                <div className="min-w-[180px] flex-1">
+                  <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-ink">
+                    {dataset.name}
+                    {dataset.source === "demo" && <Pill className="h-[18px] px-1 text-2xs">Demo</Pill>}
+                    {inUse && (
+                      <Pill tone="info" className="h-[18px] px-1 text-2xs">
+                        In use
+                      </Pill>
+                    )}
+                  </p>
+                  <p className="tnum text-xs text-ink-3">
+                    {dataset.vendors} vendors · {dataset.purchase_orders} POs · {dataset.po_lines} PO lines ·{" "}
+                    {dataset.invoices} invoices checked
+                  </p>
+                  <p className="text-2xs text-ink-4">
+                    {dataset.source === "demo"
+                      ? "Ships with InvoiceAI"
+                      : `Uploaded by ${dataset.created_by} on ${dateShort(dataset.created_at)}${dataset.file_name ? ` from ${dataset.file_name}` : ""}`}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {!inUse && (
+                    <Button size="sm" variant="outline" onClick={() => select(dataset.id)}>
+                      Use this data
+                    </Button>
+                  )}
+                  <Button size="sm" variant="ghost" asChild>
+                    <a href={`/api/datasets/${dataset.id}/export`} download aria-label={`Export ${dataset.name} as a spreadsheet`}>
+                      <Download />
+                      <span className="hidden sm:inline">Export</span>
+                    </a>
+                  </Button>
+                  {dataset.deletable && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-danger-ink hover:bg-danger-soft hover:text-danger-ink"
+                      aria-label={`Delete ${dataset.name}`}
+                      onClick={async () => {
+                        if (await ensureReviewer()) setDoomed(dataset)
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <p className="border-t border-line px-4 py-2.5 text-xs text-ink-3">
+        A dataset that invoices were checked against cannot be deleted, so the data behind every decision stays available
+        for the audit trail. Export gives the upload format, ready to edit and upload as a new dataset.
+      </p>
+      <Dialog open={doomed !== null} onOpenChange={(open) => !open && setDoomed(null)}>
+        <DialogContent className="sm:max-w-[440px]">
+          <DialogHeader>
+            <DialogTitle>Delete {doomed?.name}?</DialogTitle>
+            <DialogDescription>
+              This removes its {doomed?.vendors} vendors and {doomed?.purchase_orders} purchase orders. No invoice was
+              checked against it. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setDoomed(null)}>
+              Keep it
+            </Button>
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={remove.isPending}
+              onClick={() => doomed && remove.mutate(doomed)}
+            >
+              {remove.isPending && <Loader2 className="animate-spin" />}
+              Delete dataset
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  )
+}
+
 export default function DataImportPage() {
   const input = useRef<HTMLInputElement>(null)
   const queryClient = useQueryClient()
   const { ensureReviewer } = useReviewer()
+  const { current: dataset } = useDataset()
   const [kind, setKind] = useState<Kind>("vendors")
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<ImportPreview | null>(null)
@@ -46,7 +194,7 @@ export default function DataImportPage() {
       setPreview(result)
       if (result.committed) {
         toast.success(`${result.row_count} records imported`)
-        for (const key of ["vendors", "purchase-orders", "audit", "settings"]) {
+        for (const key of ["vendors", "purchase-orders", "audit", "settings", "datasets"]) {
           void queryClient.invalidateQueries({ queryKey: [key] })
         }
       } else {
@@ -75,9 +223,14 @@ export default function DataImportPage() {
   return (
     <>
       <PageHeader
-        title="Data import"
-        description="Bring procurement records in from a spreadsheet. Nothing is saved until you have reviewed a preview."
+        title="Procurement data"
+        description="The vendor masters and purchase orders that invoices are checked against. Nothing is saved until a preview has passed."
       />
+      <DatasetList />
+      <h2 className="mt-6 mb-1 text-base font-semibold text-ink">Add records to {dataset?.name ?? "the dataset in use"}</h2>
+      <p className="mb-3 text-sm text-ink-3">
+        For a few new vendors, POs or lines, import a CSV of one record type. For a whole company, use a spreadsheet above.
+      </p>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[320px_minmax(0,1fr)]">
         <Card>
           <CardHeader title="1. Choose what to import" />

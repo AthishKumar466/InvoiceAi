@@ -40,6 +40,34 @@ Because the honest answer is often "I don't know". Most systems either approve t
 reject too much. Here, rejection is reserved for confirmed violations, and everything uncertain
 goes to a person. A model's reading alone can never cause a rejection.
 
+## Procurement data
+
+**Can a client check invoices against their own data?**
+Yes. They upload one Excel workbook with three sheets: vendors, purchase orders and PO lines.
+Every row is validated before anything is saved, including the links between sheets, and the
+preview says exactly which sheet, row and column is wrong. If any row fails, nothing is saved.
+Then they pick it in the header, and every invoice uploaded from then on is checked against it.
+
+**How do you keep two companies' data apart?**
+Every vendor, PO and invoice belongs to one dataset. The rules only search inside the invoice's
+own dataset: its vendors, its POs and its earlier invoices. So two companies can both have a
+`PO-2026-0201` or a vendor coded `VEN-001`, and neither sees the other's. A duplicate is only a
+duplicate within the same company's books.
+
+**What if someone switches dataset while an invoice is processing?**
+Nothing changes for that invoice. The dataset is recorded on the invoice at upload, and
+processing, review and reprocessing all use the recorded one. The selection in the header only
+decides where new uploads go and what the lists show.
+
+**Can you show that the data really changes the decision?**
+Yes, that's in the demo. The same happy-path invoice is approved against the demo company, and
+goes to review against the sample client, because that client negotiated the toner at 3,900
+instead of 4,250. The pipeline view shows which dataset it was checked against.
+
+**Why can't a dataset be deleted?**
+It can, until an invoice has been checked against it. After that it's kept, because the audit
+trail has to be able to show the data behind every decision.
+
 ## The edge cases
 
 **Why these edge cases?**
@@ -99,6 +127,14 @@ those rows over Server-Sent Events. Refreshing rebuilds it from the same rows. O
 point out myself: stages can finish in milliseconds, so the page reveals them at most one every
 170 milliseconds so they can be read. The order and the times are real, and the page says so.
 
+**How does the page know which model is working?**
+The extraction stage writes a progress event for each step: request sent to the main model,
+the model's answer or failure, a handover to the backup, a wait for a rate-limit slot, a cached
+result, or a switch to the local parser. The page draws those as a ladder of readers with live
+states and timers. I tested it against the real API: on 11 November `gemini-3.8-flash` hung, the
+view showed it timing out at 45 seconds, and `gemini-3.6-flash` took over and read the invoice
+in 3 seconds.
+
 **Why SSE and not WebSockets?**
 The traffic only flows one way. SSE is plain HTTP, the browser reconnects by itself, and it
 resumes from the last event ID.
@@ -113,8 +149,10 @@ Everything that talks to Google goes through one gate: extraction, its single re
 and even the smoke test. It allows 5 calls a minute and 30 a day by default, and the daily count
 is taken with an atomic database update, so two requests can't both take the last call. Results
 are cached by file hash, and a demo reset keeps both the cache and the count, so it can't be used
-to get round the limit. I also turned off the SDK's own retries, because those would spend quota
-without passing my gate. On top of that, uploads are rate limited and the hosted link has a
+to get round the limit. When the per-minute limit is reached, a document queues for the next
+slot, for up to 75 seconds, rather than dropping to the local parser, and the page counts down.
+I also turned off the SDK's own retries, because those would spend quota without passing my
+gate. On top of that, uploads are rate limited and the hosted link has a
 password. Writing the test for the gate also exposed a real bug: the Test connection button built
 a temporary client that Python closed before the request was sent.
 
@@ -135,10 +173,19 @@ the one before, so editing history in the database itself breaks the chain, and 
 where. That detects tampering rather than preventing it, which is the honest limit.
 
 **How did you test this?**
-There are 247 backend tests, which also pass on real PostgreSQL. There are 22 frontend unit
-tests, and 21 browser tests that run every scenario with real PDFs and check for layout overflow
-and console errors at four screen widths. Normal tests use a mock Gemini server, so they spend no
+There are 292 backend tests, which also pass on real PostgreSQL. There are 28 frontend unit
+tests, and 23 browser tests that run every scenario with real PDFs, upload a spreadsheet as a
+new dataset, process a batch, and check for layout overflow and console errors at four screen
+widths. Normal tests use a mock Gemini server, so they spend no
 quota, and a separate smoke test makes one real call.
+
+**How is the link kept reliable on free hosting?**
+Three things. Nothing is kept on the server's disk, because free instances lose it on restart:
+records and PDFs both live in one PostgreSQL database. An uptime monitor calls a health check
+every five minutes that also queries the database, so the app never falls asleep and the
+database never pauses. And the app and database are in the same region, Singapore, so pages
+don't wait on cross-ocean queries. I rehearsed it locally in production mode, including a
+restart with the disk wiped.
 
 **How did you use AI to build this?**
 I used Claude throughout. I kept the decisions about scope, edge cases and rules, and I can
@@ -191,3 +238,7 @@ person, and then making that line explainable.
 | Low OCR confidence | Below 70% |
 | Poor OCR that sends the PDF to Gemini | Mean confidence below 60% |
 | Dataset | 10 vendors, 20 POs, 58 PO lines, 30 invoices, 6 layouts |
+| Sample client workbook | 3 vendors, 2 POs, 6 PO lines |
+| Spreadsheet limits | .xlsx up to 5 MB, 2,000 rows a sheet |
+| Batch upload | Up to 12 PDFs, matching the upload rate limit |
+| Wait for an AI slot | Up to 75 seconds, then the local parser |

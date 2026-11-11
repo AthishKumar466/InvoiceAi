@@ -108,3 +108,15 @@ export function shortHash(value: string): string {
 export function withoutOutcome(summary: string | null | undefined): string {
   return (summary ?? "").replace(/^(Approved for payment processing\.|Needs review\.|Rejected\.)\s*/, "")
 }
+
+/** "gemini-3.6-flash" becomes "Gemini 3.6 Flash". Unknown names are returned as they are. */
+export function modelLabel(model: string | null | undefined): string {
+  if (!model) return ""
+  const match = /^gemini-([\d.]+)-(.+)$/.exec(model)
+  if (!match) return model
+  const variant = match[2]
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ")
+  return `Gemini ${match[1]} ${variant}`
+}

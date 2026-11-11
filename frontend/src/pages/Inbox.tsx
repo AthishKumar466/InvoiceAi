@@ -47,7 +47,9 @@ export default function InboxPage() {
   }
 
   const update = (changes: Record<string, string | null>, keepPage = false) => {
-    const next = new URLSearchParams(params)
+    // Built from the live address, not the last render's copy, so a second click that lands
+    // before the page has re-rendered (sort, then next page) cannot undo the first.
+    const next = new URLSearchParams(window.location.search)
     for (const [key, value] of Object.entries(changes)) {
       if (value === null || value === "") next.delete(key)
       else next.set(key, value)
@@ -60,7 +62,11 @@ export default function InboxPage() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (text !== (params.get("q") ?? "")) update({ q: text.trim() || null })
+      // Compared with the live address when the timer fires. A copy captured when it was set
+      // could be stale, for example straight after Clear, and would reset the page someone
+      // has just moved to.
+      const current = new URLSearchParams(window.location.search).get("q") ?? ""
+      if (text.trim() !== current) update({ q: text.trim() || null })
     }, 250)
     return () => clearTimeout(timer)
     // Only the typed text should trigger this.

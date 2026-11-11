@@ -142,13 +142,16 @@ def _coverage(matches: list[LineMatch]) -> str:
     return "none"
 
 
-def _find_po(session: Session, reference: str | None, vendor: Vendor | None):
+def _find_po(session: Session, reference: str | None, vendor: Vendor | None, dataset_id: int | None):
     """Returns (po, method). Exact comes first; OCR-folded matching is limited to the
-    vendor's own POs so it can never jump to another vendor's order."""
+    vendor's own POs so it can never jump to another vendor's order. Only the invoice's
+    own dataset is searched: another company's PO with the same number is not this one."""
     normalized = normalize_identifier(reference)
     if not normalized:
         return None, "missing"
     query = select(PurchaseOrder).options(selectinload(PurchaseOrder.line_items))
+    if dataset_id is not None:
+        query = query.where(PurchaseOrder.dataset_id == dataset_id)
     po = session.scalar(query.where(PurchaseOrder.po_number_normalized == normalized))
     if po is not None:
         return po, "exact"
@@ -185,8 +188,9 @@ def match_purchase_order(
     data: ExtractedInvoice,
     vendor: Vendor | None,
     evidence: dict[str, FieldEvidence],
+    dataset_id: int | None = None,
 ) -> tuple[PoMatch, list[RuleResult]]:
-    po, method = _find_po(session, data.po_reference, vendor)
+    po, method = _find_po(session, data.po_reference, vendor, dataset_id)
     rules = []
     if po is None:
         implied = _implied_po(session, data, vendor)

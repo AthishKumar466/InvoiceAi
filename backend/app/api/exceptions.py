@@ -7,10 +7,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from ..db import get_db
-from ..models import Invoice, InvoiceException
+from ..models import Invoice, InvoiceException, ProcurementDataset
 from ..review import ReviewError, resolve_exception
 from ..security import require_reviewer
 from . import serializers as views
+from .datasets import current_dataset
 
 router = APIRouter(prefix="/api/exceptions", tags=["exceptions"])
 
@@ -30,12 +31,15 @@ TYPE_LABELS = {
 @router.get("")
 def list_exceptions(
     db: Session = Depends(get_db),
+    dataset: ProcurementDataset = Depends(current_dataset),
     status: str = Query("open", pattern="^(open|resolved|all)$"),
     exception_type: str | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
 ):
-    query = select(InvoiceException)
+    query = select(InvoiceException).join(Invoice, Invoice.id == InvoiceException.invoice_id).where(
+        Invoice.dataset_id == dataset.id
+    )
     if status != "all":
         query = query.where(InvoiceException.status == status)
     if exception_type:
@@ -48,7 +52,9 @@ def list_exceptions(
     ).unique()
     counts = dict(db.execute(
         select(InvoiceException.exception_type, func.count())
-        .where(InvoiceException.status == "open").group_by(InvoiceException.exception_type)
+        .join(Invoice, Invoice.id == InvoiceException.invoice_id)
+        .where(InvoiceException.status == "open", Invoice.dataset_id == dataset.id)
+        .group_by(InvoiceException.exception_type)
     ).all())
     return {
         "items": [views.exception_view(row) for row in rows],

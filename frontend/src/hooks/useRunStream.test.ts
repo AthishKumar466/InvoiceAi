@@ -11,6 +11,7 @@ const stage = (key: string): StageState => ({
   duration_ms: null,
   message: null,
   data: null,
+  activity: [],
 })
 
 const event = (over: Partial<RunEvent>): RunEvent => ({
@@ -48,6 +49,23 @@ describe("applyEvent", () => {
   it("records a failed stage", () => {
     const next = applyEvent([stage("ocr")], event({ status: "failed", message: "Tesseract is not installed" }))
     expect(next[0]).toMatchObject({ status: "failed", message: "Tesseract is not installed" })
+  })
+
+  it("adds a progress step to a running stage without changing its status", () => {
+    const running = applyEvent([stage("field_extraction")], event({ stage: "field_extraction" }))
+    const asked = applyEvent(
+      running,
+      event({
+        stage: "field_extraction",
+        status: "progress",
+        message: "Sending the document text to gemini-3.6-flash.",
+        data: { kind: "attempt", model: "gemini-3.6-flash", role: "main" },
+      }),
+    )
+    expect(asked[0].status).toBe("running")
+    expect(asked[0].activity).toHaveLength(1)
+    expect(asked[0].activity[0]).toMatchObject({ message: "Sending the document text to gemini-3.6-flash." })
+    expect(asked[0].activity[0].data).toMatchObject({ kind: "attempt", model: "gemini-3.6-flash" })
   })
 
   it("ignores an event for an unknown stage", () => {

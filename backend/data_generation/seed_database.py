@@ -18,7 +18,8 @@ from decimal import Decimal
 from sqlalchemy import func, select
 
 from app import audit
-from app.db import Base, create_all, get_engine, get_session_factory, session_scope, shifted_clock
+from app.datasets import ensure_demo_dataset
+from app.db import create_all, drop_rebuildable, get_engine, get_session_factory, session_scope, shifted_clock
 from app.extraction.normalize import normalize_identifier, normalize_vendor_name
 from app.models import Invoice, POLineItem, PurchaseOrder, Vendor
 from app.pipeline.intake import register_document
@@ -28,9 +29,12 @@ from .common import CANONICAL_DIR, SAMPLE_DIR, read_json
 
 
 def load_procurement(session) -> None:
+    """Loads the demo dataset. Its vendor codes double as their keys."""
+    dataset = ensure_demo_dataset(session)
     for item in read_json(CANONICAL_DIR / "vendors.json"):
         session.add(Vendor(
-            id=item["id"], name=item["name"], name_normalized=normalize_vendor_name(item["name"]),
+            id=item["id"], code=item["id"], dataset_id=dataset.id,
+            name=item["name"], name_normalized=normalize_vendor_name(item["name"]),
             tax_id=item["tax_id"], address=item["address"], country=item["country"],
             allowed_currencies=item["allowed_currencies"], status=item["status"],
             status_reason=item["status_reason"], payment_terms_days=item["payment_terms_days"],
@@ -39,7 +43,7 @@ def load_procurement(session) -> None:
     session.flush()
     for item in read_json(CANONICAL_DIR / "purchase_orders.json"):
         order = PurchaseOrder(
-            po_number=item["po_number"], po_number_normalized=normalize_identifier(item["po_number"]),
+            dataset_id=dataset.id, po_number=item["po_number"], po_number_normalized=normalize_identifier(item["po_number"]),
             vendor_id=item["vendor_id"], po_date=date.fromisoformat(item["po_date"]),
             valid_until=date.fromisoformat(item["valid_until"]), status=item["status"],
             currency=item["currency"], approved_amount=Decimal(item["approved_amount"]),
@@ -91,16 +95,15 @@ def process_history() -> list[tuple[dict, str]]:
 
 
 def seed(reset: bool = False) -> list[tuple[dict, str]]:
-    engine = get_engine()
+    get_engine()
     if reset:
         # Everything is rebuilt except the Gemini cache and the usage counter. Keeping the
         # cache means rehearsing never sends the same document twice. Keeping the counter
         # means a reset cannot be used to get round the daily limit.
-        keep = {"extraction_cache", "api_usage"}
-        Base.metadata.drop_all(engine, tables=[t for t in Base.metadata.sorted_tables if t.name not in keep])
+        drop_rebuildable()
     create_all()
     with session_scope() as session:
-        loaded = bool(session.scalar(select(func.count()).select_from(Vendor)))
+        loaded = bool(session.scalar(select(func.count()).select_from(Vendor).where(Vendor.is_demo.is_(True))))
         if not loaded:
             load_procurement(session)
     if not loaded:

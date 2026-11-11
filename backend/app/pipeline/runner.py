@@ -132,6 +132,11 @@ class StageRecorder:
     def fail(self, stage: str, message: str, data: dict | None = None) -> None:
         self._write(stage, "failed", message, data, self._elapsed(stage))
 
+    def progress(self, stage: str, message: str, data: dict | None = None) -> None:
+        """A step inside a running stage, such as which model is being asked. It does
+        not change the stage's status or its timing."""
+        self._write(stage, "progress", message, data, None)
+
 
 def _rule_view(rules: list[RuleResult]) -> dict:
     """The stage's checks as the live view shows them, with its worst outcome."""
@@ -178,6 +183,7 @@ def _store_extraction(
         "fallback_reason": outcome.fallback_reason,
         "fallback_kind": outcome.fallback_kind,
         "mode": outcome.mode,
+        "ai_attempts": outcome.attempts,
     }
     text = normalize_content(content.text)
     invoice.normalized_text = text[:MAX_STORED_TEXT]
@@ -206,16 +212,19 @@ def evaluate(
     evidence: dict[str, FieldEvidence],
 ) -> Evaluation:
     """Stages 5 to 8. Pure business rules, also re-run after a human correction."""
-    recorder.begin("vendor_verification", "Checking the vendor master")
-    vendor_match, vendor_rules = verify_vendor(session, data, evidence)
+    dataset_name = invoice.dataset.name if invoice.dataset else "the vendor master"
+    recorder.begin("vendor_verification", f"Checking the vendor master of {dataset_name}")
+    vendor_match, vendor_rules = verify_vendor(session, data, evidence, invoice.dataset_id)
     invoice.vendor_id = vendor_match.vendor.id if vendor_match.vendor else None
     recorder.complete(
         "vendor_verification", _headline(vendor_rules, vendor_rules[0].message),
-        {**_rule_view(vendor_rules), "vendor_id": invoice.vendor_id, "method": vendor_match.method},
+        {**_rule_view(vendor_rules), "vendor_id": invoice.vendor_id,
+         "vendor_code": vendor_match.vendor.code if vendor_match.vendor else None,
+         "vendor_name": vendor_match.vendor.name if vendor_match.vendor else None, "method": vendor_match.method},
     )
 
-    recorder.begin("po_matching", "Looking up the purchase order and comparing lines")
-    po_match, po_rules = match_purchase_order(session, data, vendor_match.vendor, evidence)
+    recorder.begin("po_matching", f"Looking up the purchase order in {dataset_name} and comparing lines")
+    po_match, po_rules = match_purchase_order(session, data, vendor_match.vendor, evidence, invoice.dataset_id)
     invoice.po_id = po_match.po.id if po_match.po else None
     by_number = {line.line_no: line for line in invoice.line_items}
     for line in invoice.line_items:
@@ -232,7 +241,7 @@ def evaluate(
          "method": po_match.method, "coverage": po_match.coverage},
     )
 
-    recorder.begin("duplicate_detection", "Comparing against earlier invoices")
+    recorder.begin("duplicate_detection", f"Comparing against earlier invoices checked against {dataset_name}")
     finding, duplicate_rules = check_duplicates(session, invoice, data, invoice.vendor_id, evidence, invoice.po_id)
     recorder.complete(
         "duplicate_detection",
@@ -463,19 +472,27 @@ def _execute(
     outcome = extract_fields(
         session, sha256=invoice.file_sha256, content=content, pdf_bytes=pdf_bytes,
         allow_ai=allow_ai, force_refresh=force_refresh, fixture=fixture,
+        on_progress=lambda text, facts: recorder.progress("field_extraction", text, facts),
     )
     data = outcome.data
     evidence = build_evidence(data, content)
     score, deductions = evidence_score(data, evidence, content)
     _store_extraction(session, invoice, data, evidence, score, deductions, content, outcome)
     label = SOURCE_LABELS[outcome.source]
+    backup = outcome.source == "gemini" and any(item["role"] == "backup" for item in outcome.attempts)
     if outcome.model and outcome.source == "gemini":
         label = f"Gemini ({outcome.model})"
+        if backup:
+            failed = next(item for item in outcome.attempts if item["role"] == "main")
+            label = f"Gemini ({outcome.model}, the backup model, after {failed['model']} was unavailable)"
+    elif outcome.model and outcome.source == "cache":
+        label = f"a saved Gemini result ({outcome.model})"
     message = f"Fields read by {label}. Evidence score {score}."
     if outcome.fallback_reason:
         message = f"{outcome.fallback_reason} Fields read by the local parser. Evidence score {score}."
     recorder.complete("field_extraction", message, {
-        "source": outcome.source, "model": outcome.model, "mode": outcome.mode,
+        "source": outcome.source, "model": outcome.model, "mode": outcome.mode, "backup_used": backup,
+        "attempts": outcome.attempts, "fallback_kind": outcome.fallback_kind,
         "fallback_reason": outcome.fallback_reason, "evidence_score": score, "band": band(score),
         "invoice_number": data.invoice_number, "vendor_name": data.vendor_name,
         "total": str(data.total) if data.total is not None else None, "currency": data.currency,

@@ -62,9 +62,11 @@ def check_duplicates(
     evidence: dict[str, FieldEvidence],
     po_id: int | None,
 ) -> tuple[DuplicateFinding, list[RuleResult]]:
+    # A dataset is one company's books, so only that company's earlier invoices count.
     earlier = list(session.scalars(
         select(Invoice).where(
             Invoice.id != invoice.id,
+            Invoice.dataset_id == invoice.dataset_id,
             Invoice.status.in_(COMPARABLE),
             Invoice.submitted_at <= invoice.submitted_at,
         ).order_by(Invoice.submitted_at)

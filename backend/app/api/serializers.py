@@ -66,7 +66,10 @@ def invoice_summary(invoice: Invoice) -> dict[str, Any]:
         "file_name": invoice.file_name,
         "extraction_source": invoice.extraction_source,
         "extraction_method": invoice.extraction_method,
+        "extraction_model": invoice.extraction_model,
         "evidence_score": invoice.evidence_score,
+        "dataset_id": invoice.dataset_id,
+        "dataset_name": invoice.dataset.name if invoice.dataset else None,
         "submitted_at": stamp(invoice.submitted_at),
         "decided_at": stamp(invoice.decided_at),
         "processing_ms": invoice.processing_ms,
@@ -155,6 +158,8 @@ def exception_view(item: InvoiceException) -> dict[str, Any]:
 def vendor_view(vendor: Vendor) -> dict[str, Any]:
     return {
         "id": vendor.id,
+        "code": vendor.code,
+        "dataset_id": vendor.dataset_id,
         "name": vendor.name,
         "tax_id": vendor.tax_id,
         "address": vendor.address,
@@ -190,6 +195,7 @@ def po_view(po: PurchaseOrder, *, with_lines: bool = False) -> dict[str, Any]:
         "id": po.id,
         "po_number": po.po_number,
         "vendor_id": po.vendor_id,
+        "vendor_code": po.vendor.code,
         "vendor_name": po.vendor.name,
         "po_date": day(po.po_date),
         "valid_until": day(po.valid_until),
@@ -273,11 +279,17 @@ def run_state(run: ProcessingRun) -> dict[str, Any]:
             "key": key, "label": label, "status": "not_rerun" if rerun_skipped else "waiting",
             "started_at": None, "finished_at": None, "duration_ms": None, "message": None, "data": None,
         }
+    for stage in stages.values():
+        stage["activity"] = []
     for event in run.events:
         stage = stages.setdefault(event.stage, {
             "key": event.stage, "label": event.stage, "status": "waiting", "started_at": None,
-            "finished_at": None, "duration_ms": None, "message": None, "data": None,
+            "finished_at": None, "duration_ms": None, "message": None, "data": None, "activity": [],
         })
+        if event.status == "progress":
+            # A step inside a stage, such as a model being asked. The stage stays as it was.
+            stage["activity"].append({"message": event.message, "data": event.data, "at": stamp(event.created_at)})
+            continue
         stage["status"] = event.status
         stage["message"] = event.message
         if event.status == "running":
@@ -297,5 +309,6 @@ def run_state(run: ProcessingRun) -> dict[str, Any]:
         "finished_at": stamp(run.finished_at),
         "error": run.error,
         "stages": list(stages.values()),
+        "events": [event_view(event) for event in run.events],
         "last_seq": run.events[-1].seq if run.events else 0,
     }
