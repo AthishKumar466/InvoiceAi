@@ -12,7 +12,9 @@ from PIL import Image, ImageOps
 from ..config import get_settings
 from .document import DocumentContent, Word
 
-OCR_DPI = 300
+# 200 DPI reads the sample scans as well as 300 did (one tax ID better) for 40% less
+# Tesseract work, which matters on a free instance's small CPU share.
+OCR_DPI = 200
 
 
 class OcrUnavailable(RuntimeError):
