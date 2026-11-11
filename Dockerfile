@@ -27,5 +27,8 @@ RUN mkdir -p /app/data && chown app /app/data
 USER app
 WORKDIR /app/backend
 ENV APP_MODE=hosted DATA_DIR=/app/data
+# Tesseract starts one thread per visible core. On a free instance's small CPU share those
+# threads fight each other: a scanned page took 60 s on Render. One thread avoids that.
+ENV OMP_THREAD_LIMIT=1
 # One worker: the rate limiter and audit lock live in this process.
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]
