@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>InvoiceAI Interview Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  :root { --ink:#1d2433; --muted:#5b6577; --line:#d6dce6; --soft:#f4f6fa; --blue:#1f5fa8; --blue-soft:#e8f0fb; --green:#1d7a4a; --green-soft:#e6f4ec; --amber:#a35d00; --amber-soft:#fdf1e0; --red:#b3261e; --red-soft:#fbe9e7; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); font-size: 10.6pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 6px; line-height: 1.15; }
+  h2 { font-size: 17pt; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--blue); }
+  h3 { font-size: 12.5pt; margin: 18px 0 6px; color: var(--blue); }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  .part { break-before: page; }
+  .muted { color: var(--muted); }
+  .cover { padding-top: 40mm; }
+  .cover .sub { font-size: 13pt; color: var(--muted); margin-bottom: 18px; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 8.5pt; font-weight: 600; }
+  .pill.core { background: var(--blue-soft); color: var(--blue); }
+  .pill.extra { background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 10px 0; background: #fff; break-inside: avoid; }
+  .tip { background: var(--blue-soft); border-color: #bcd2ef; }
+  .good { background: var(--green-soft); border-color: #b9dfc8; }
+  .warn { background: var(--amber-soft); border-color: #f1d3a6; }
+  .box h4 { margin: 0 0 4px; font-size: 10.8pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.4pt; }
+  th, td { border: 1px solid var(--line); padding: 5px 7px; vertical-align: top; text-align: left; }
+  th { background: var(--soft); font-weight: 600; }
+  tr { break-inside: avoid; }
+  td.term { font-weight: 700; width: 21%; }
+  td.where { width: 27%; color: #2c3a52; }
+  .flow { display: flex; align-items: stretch; gap: 6px; margin: 10px 0 14px; }
+  .flow .step { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--soft); font-size: 9.2pt; }
+  .flow .step b { display: block; font-size: 10pt; margin-bottom: 3px; color: var(--blue); }
+  .flow .arrow { align-self: center; color: var(--muted); font-weight: 700; }
+  .outcomes { display: flex; gap: 6px; margin: 6px 0 12px; }
+  .outcomes div { flex: 1; border-radius: 8px; padding: 7px 9px; font-size: 9.4pt; }
+  .o-ok { background: var(--green-soft); } .o-rev { background: var(--amber-soft); } .o-rej { background: var(--red-soft); }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 6px; margin: 12px 0; break-inside: avoid; }
+  .card .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .card .head h3 { margin: 0; color: var(--ink); }
+  .card .time { font-size: 9pt; color: var(--muted); white-space: nowrap; }
+  .show { font-size: 9.4pt; color: var(--muted); margin-bottom: 6px; }
+  .show b { color: var(--ink); }
+  .say { border-left: 3px solid var(--blue); background: #fafbfd; padding: 7px 10px; margin: 6px 0 8px; border-radius: 0 6px 6px 0; }
+  .say p { margin: 0 0 6px; }
+  .say p:last-child { margin-bottom: 0; }
+  .words { font-size: 8.8pt; color: var(--muted); margin-bottom: 4px; }
+  .extra-note { font-size: 9.4pt; background: var(--soft); border-radius: 6px; padding: 6px 9px; margin-bottom: 6px; }
+  .qa td:first-child { width: 34%; font-weight: 600; }
+  .small { font-size: 9pt; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 8.8pt; background: var(--soft); padding: 0 3px; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <h1>InvoiceAI<br>Interview Guide</h1>
+  <p class="sub">How to explain your project in 10 to 20 minutes, with every technical word explained in plain English.</p>
+  <p><b>Live link:</b> https://invoiceai-6vhn.onrender.com</p>
+
+  <div class="box tip">
+    <h4>How to use this guide</h4>
+    <ol>
+      <li><b>Part 1, The story.</b> The whole project in simple words, with no technical terms. Read this first.</li>
+      <li><b>Part 2, Your talk.</b> What to show and what to say, minute by minute, in a 10-minute and a 20-minute version. Practise it out loud.</li>
+      <li><b>Part 3, The dictionary.</b> Every technical word, its simple meaning, and where it appears in your app. Look up any word you're unsure about.</li>
+      <li><b>Part 4, Questions they may ask,</b> with short answers.</li>
+      <li><b>Part 5, Numbers to remember.</b></li>
+      <li><b>Part 6, If something goes wrong</b> during the live demo.</li>
+    </ol>
+  </div>
+
+  <div class="box good">
+    <h4>The most important thing</h4>
+    <p>You don't need to know how to write the code. You need to understand <b>what each part does</b> and <b>why it's there</b>. If you can explain the story in Part 1 in your own words, you understand the project.</p>
+  </div>
+
+  <div class="box">
+    <h4>A simple practice plan</h4>
+    <ul>
+      <li><b>Day 1:</b> Read Part 1 twice. Then explain it to a friend or family member with no notes.</li>
+      <li><b>Day 2:</b> Read Part 2 and do the talk once with the live app, reading from this guide.</li>
+      <li><b>Day 3:</b> Do the talk again with a timer and without reading. Look up any word you stumbled on in Part 3.</li>
+      <li><b>Day 4:</b> Cover the answers in Part 4 and answer each question out loud.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================== PART 1 ============================== -->
+<section class="part">
+  <h2>Part 1 · The whole project as a simple story</h2>
+
+  <h3>The problem</h3>
+  <p>Think of a big food company. Every month it buys from hundreds of suppliers: boxes, spices, truck transport. After supplying, each supplier sends a <b>bill</b>. Before paying, someone in the accounts team must check every bill:</p>
+  <ul>
+    <li>Did we really order this?</li>
+    <li>Is the price the one we agreed?</li>
+    <li>Have we already paid this bill?</li>
+    <li>Is this supplier still allowed? We may have stopped working with them.</li>
+    <li>Do the numbers add up?</li>
+  </ul>
+  <p>Doing this by hand is slow, and mistakes cost real money: paying the same bill twice, paying more than agreed, or paying a fake supplier.</p>
+
+  <h3>What InvoiceAI does</h3>
+  <p>It does that checking automatically. You give it a bill as a PDF file, and within seconds it says one of three things, and shows exactly why:</p>
+  <div class="outcomes">
+    <div class="o-ok"><b>Approved</b><br>Everything is correct. Safe to pay.</div>
+    <div class="o-rev"><b>Needs review</b><br>Something is unclear, so a person must decide.</div>
+    <div class="o-rej"><b>Rejected</b><br>Clearly wrong. Don't pay.</div>
+  </div>
+
+  <h3>The characters in the story</h3>
+  <p>Imagine InvoiceAI as a small, very careful office:</p>
+  <table>
+    <tr><th>In the story</th><th>What it really is in the app</th><th>Technical name</th></tr>
+    <tr><td>The office counter, where you hand in bills and see results</td><td>The pages you see in the browser: dashboard, upload, results</td><td><b>Frontend</b></td></tr>
+    <tr><td>The back room where the work happens</td><td>The program on the server that runs every step</td><td><b>Backend</b></td></tr>
+    <tr><td>The filing cabinet</td><td>Where all bills, suppliers, orders and decisions are stored</td><td><b>Database</b></td></tr>
+    <tr><td>A very fast reader who copies the bill's details onto a form, but is <b>not allowed to decide</b></td><td>Google's AI, called Gemini</td><td><b>AI model (LLM)</b></td></tr>
+    <tr><td>A strict rule book</td><td>Checks written in code: supplier, order, duplicate, money</td><td><b>Business rules</b> (written in Python)</td></tr>
+    <tr><td>The company's records</td><td>The list of approved suppliers and the list of orders the company placed</td><td><b>Vendor master</b> and <b>purchase orders</b></td></tr>
+    <tr><td>The manager who decides unclear cases</td><td>A person who reviews flagged bills</td><td><b>Human review</b></td></tr>
+    <tr><td>A diary that can't be erased</td><td>A permanent record of every action</td><td><b>Audit log</b></td></tr>
+  </table>
+
+  <div class="box tip">
+    <h4>The golden rule: "the reader reads, the rule book decides"</h4>
+    <p>In technical words: <b>Gemini reads, Python decides.</b></p>
+    <p><b>Why?</b> AI is very good at reading messy documents, but it can make mistakes, and it can't always explain itself. A payment decision must be <b>exact</b>, <b>explainable</b> (you can say exactly why) and <b>the same every time</b>. So the AI only reads, fixed rules decide, and a person handles anything unclear.</p>
+  </div>
+
+  <h3>The journey of one bill</h3>
+  <div class="flow">
+    <div class="step"><b>1. Read</b>Is it a real PDF? Take the text out. If it's a photo of paper, turn the picture into text first.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2. Copy the details</b>The AI fills in a form: supplier, bill number, dates, order number, items, prices, total. Then the app double-checks each value on the page.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3. Check</b>Known and allowed supplier? Items match the order? Price within 2%? Seen before? Numbers add up?</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>4. Decide</b>Any "stop": Rejected.<br>Any "unsure": Needs review.<br>All good: Approved.</div>
+  </div>
+  <p>After that, a person handles the "Needs review" bills, and every action is written in the diary that can't be erased.</p>
+
+  <h3>Three more ideas that make it trustworthy</h3>
+  <ul>
+    <li><b>We check the reader.</b> After the AI copies a value, the app searches for it on the actual page. If the AI "made up" a number, it won't be on the page, and the bill goes to a person.</li>
+    <li><b>There's always a backup reader.</b> If Google's AI is busy, a second AI model tries. If that's busy too, our own simple reader takes over. The screen always says honestly who read the bill.</li>
+    <li><b>Each company uses its own records.</b> A company uploads its suppliers and orders as one Excel file. The same bill can get a different decision for a different company, for example if one company agreed a lower price.</li>
+  </ul>
+</section>
+
+<!-- ============================== PART 2 ============================== -->
+<section class="part">
+  <h2>Part 2 · Your talk, minute by minute</h2>
+
+  <p>Each section shows <b>what to have on screen</b> and <b>what to say</b>. Don't memorise word for word: understand the idea and say it in your own words. Sections marked <span class="pill core">core</span> are in both versions. Sections marked <span class="pill extra">20-min</span> are only for the longer version.</p>
+
+  <table>
+    <tr><th>#</th><th>Section</th><th>10-minute version</th><th>20-minute version</th></tr>
+    <tr><td>1</td><td>The problem</td><td>1 min</td><td>1 min</td></tr>
+    <tr><td>2</td><td>The solution and the golden rule</td><td>1 min</td><td>1.5 min</td></tr>
+    <tr><td>3</td><td>Dashboard tour</td><td>skip</td><td>1 min</td></tr>
+    <tr><td>4</td><td>Upload the company's records</td><td>0.5 min (one sentence)</td><td>1.5 min</td></tr>
+    <tr><td>5</td><td>Live: a bill goes through all 4 steps</td><td>2.5 min</td><td>3 min</td></tr>
+    <tr><td>6</td><td>How we check the AI</td><td>0.5 min</td><td>1 min</td></tr>
+    <tr><td>7</td><td>Problem bills (edge cases)</td><td>2 min</td><td>2.5 min</td></tr>
+    <tr><td>8</td><td>A person decides, and the diary</td><td>skip</td><td>1.5 min</td></tr>
+    <tr><td>9</td><td>How it's built</td><td>1.5 min</td><td>2 min</td></tr>
+    <tr><td>10</td><td>Reliable and free</td><td>0.5 min (one sentence)</td><td>2 min</td></tr>
+    <tr><td>11</td><td>Testing</td><td>skip</td><td>1 min</td></tr>
+    <tr><td>12</td><td>What's next, and closing</td><td>0.5 min</td><td>1 min</td></tr>
+    <tr><th></th><th>Total</th><th>about 10 min</th><th>about 19 min</th></tr>
+  </table>
+
+  <div class="box warn">
+    <h4>Before you start</h4>
+    <ul>
+      <li>Open the live link 15 minutes early. Go to <b>Settings → Test AI connection</b>, then <b>Settings → Reset demo data</b>.</li>
+      <li>Open the <code>demo_video_kit</code> folder in Finder, next to the browser, so you can drag files in.</li>
+      <li>Turn on Do Not Disturb and close other tabs.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>1 · The problem</h3><span class="time"><span class="pill core">core</span> 1 min</span></div>
+    <div class="show"><b>On screen:</b> the Overview (dashboard) page.</div>
+    <div class="say">
+      <p>"Hi, I'm [your name], and my project is InvoiceAI. Companies receive hundreds of bills, called invoices, from their suppliers every month. Before paying, someone has to check each one against what the company actually ordered.</p>
+      <p>It's slow, and mistakes are expensive: paying the same bill twice, paying more than the agreed price, or paying a supplier the company has stopped working with. InvoiceAI does this checking automatically."</p>
+    </div>
+    <div class="words">Words: invoice, supplier (vendor). See Part 3A.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>2 · The solution and the golden rule</h3><span class="time"><span class="pill core">core</span> 1 to 1.5 min</span></div>
+    <div class="show"><b>On screen:</b> still the Overview.</div>
+    <div class="say">
+      <p>"You give it an invoice as a PDF. It reads it, checks it against the company's records, and gives one of three decisions: <b>approved</b>, <b>needs review</b> or <b>rejected</b>. It always shows exactly why.</p>
+      <p>The most important design idea is: <b>Gemini reads, Python decides.</b> Gemini is Google's AI. It only reads the invoice and copies out the details. The decision is made by fixed rules I wrote in Python, because a payment decision must be exact, explainable, and the same every time. Anything unclear goes to a person instead of being guessed."</p>
+    </div>
+    <div class="words">Words: PDF, AI, Gemini, Python, rule. See Parts 3C and 3F.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>3 · Dashboard tour</h3><span class="time"><span class="pill extra">20-min</span> 1 min</span></div>
+    <div class="show"><b>On screen:</b> point at the number cards, then the charts.</div>
+    <div class="say">
+      <p>"This dashboard is calculated live from the database. These 20 invoices are demo history: they went through the same real process. You can see how many were approved, sent for review or rejected, the total value in each currency, and the average processing time."</p>
+    </div>
+    <div class="words">Words: dashboard, database. See Parts 3C and 3D.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>4 · Upload the company's records</h3><span class="time"><span class="pill core">core</span> 0.5 to 1.5 min</span></div>
+    <div class="show"><b>On screen:</b> click <b>Upload</b>. In step 1, click <b>Upload a spreadsheet</b> and drop <code>Kestrel Foods.xlsx</code>. Point at the check summary, then click <b>Create dataset</b>. Make sure step 1 now shows <b>Kestrel Foods</b>.</div>
+    <div class="say">
+      <p>"Every company has its own suppliers and its own purchase orders. A purchase order is the company's written order of what it's buying, how many, and at what price.</p>
+      <p>So first the company uploads its records as one Excel file with three sheets: suppliers, purchase orders, and the items on each order. The app checks every row before saving anything. If even one row is wrong, nothing is saved, and it says exactly which row. Here we have a food company, Kestrel Foods: four suppliers, one of them blocked, and four purchase orders."</p>
+    </div>
+    <div class="extra-note"><b>10-minute version:</b> just say "First, the company uploads its suppliers and orders as one Excel file, and every row is checked," and upload it.</div>
+    <div class="words">Words: purchase order, spreadsheet, validation, dataset, blocked vendor. See Parts 3A and 3D.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>5 · Live: a bill goes through all 4 steps</h3><span class="time"><span class="pill core">core</span> 2.5 to 3 min</span></div>
+    <div class="show"><b>On screen:</b> drag <code>1_marigold_happy_path.pdf</code> into step 2. The live pipeline page opens. Talk as each step lights up.</div>
+    <div class="say">
+      <p>"Here's an invoice from Marigold Packaging. You can watch every step live.</p>
+      <p><b>Step 1, read the document.</b> It first checks this is a real PDF and not broken. This PDF has real text inside, so it reads the text directly. If it were a scanned photo of paper, it would use <b>OCR</b>, software that turns a picture of text into real text.</p>
+      <p><b>Step 2, extract the details.</b> This panel shows who is reading: Gemini 3.6 Flash is the main reader. If Google is busy, a backup model tries, and if that also fails, my own local parser reads it. The screen always says honestly who read it.</p>
+      <p><b>Step 3, check the data.</b> Four checks. Is the supplier in the company's list and allowed? Does every item match the purchase order? Have we seen this invoice before? Do all the numbers add up, with prices within the agreed 2%?</p>
+      <p><b>Step 4, decide.</b> The rule is simple: the worst result wins. This one is <b>approved</b>, after passing all 22 checks.</p>
+      <p>Everything you just saw is real progress from the server, saved as events. If I refresh the page, nothing is lost."</p>
+    </div>
+    <div class="extra-note"><b>20-minute version:</b> point at the times. "Reading took a few seconds, mostly waiting for the AI. The checks take milliseconds."</div>
+    <div class="words">Words: pipeline, stage, OCR, extraction, local parser, fallback, event. See Parts 3E, 3F and 3G.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>6 · How we check the AI</h3><span class="time"><span class="pill core">core</span> 0.5 to 1 min</span></div>
+    <div class="show"><b>On screen:</b> click <b>Open invoice</b>, then move the mouse over the <b>Total</b> field.</div>
+    <div class="say">
+      <p>"These are the details the AI read. When I point at a value, it lights up on the original document. That's because after the AI reads the invoice, my code searches for every value on the page. This gives an <b>evidence score</b>, here 100 out of 100.</p>
+      <p>If the AI made something up, it wouldn't be on the page, and the invoice would go to a person. So we check the AI instead of blindly trusting it."</p>
+    </div>
+    <div class="words">Words: evidence score, grounding, hallucination. See Part 3F.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>7 · Problem bills (edge cases)</h3><span class="time"><span class="pill core">core</span> 2 to 2.5 min</span></div>
+    <div class="show"><b>On screen:</b> go back to <b>Upload</b>. Drag files <code>2</code>, <code>3</code> and <code>4</code> in together, then point at each result.</div>
+    <div class="say">
+      <p>"Now three problem invoices at once.</p>
+      <p><b>Tarang</b> charged ₹44,520 per truck trip, but the purchase order says ₹42,000. That's 6% more, and the allowed difference is 2%. So it doesn't approve or reject. It sends the bill to a person and shows the expected price, the actual price and the difference.</p>
+      <p><b>Sunvale</b> is rejected straight away, because the company blocked this supplier after a failed food-safety audit.</p>
+      <p>And this last one is the <b>Marigold invoice sent again</b> under a different file name. The app calculates a fingerprint of the file, called a <b>hash</b>. It's identical, so it's rejected as a duplicate. The same bill can't be paid twice."</p>
+    </div>
+    <div class="extra-note"><b>If you have time:</b> drag <code>5_orbit_scanned.pdf</code>. "This one is a scan, just a photo of paper. The app straightens and cleans the image, reads it with OCR, then runs the same checks. It takes about 13 seconds on the free server." Keep talking while it runs.</div>
+    <div class="words">Words: edge case, tolerance, blocked vendor, duplicate, hash. See Parts 3A, 3D and 3J.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>8 · A person decides, and the diary</h3><span class="time"><span class="pill extra">20-min</span> 1.5 min</span></div>
+    <div class="show"><b>On screen:</b> open the Tarang invoice. Choose to approve, tick the override box, type "Rate increase agreed by procurement", and confirm. Then open the <b>Audit</b> page.</div>
+    <div class="say">
+      <p>"Here a person takes over. Maybe the purchasing team really did agree a new rate. I can approve it, but only by declaring an <b>override</b> and writing a reason. Every action needs a person's name.</p>
+      <p>All of it goes into an <b>audit log</b>, a diary that can't be secretly changed. Each entry contains a fingerprint of the entry before it, like links in a chain. If anyone edited an old entry, the chain would break, and the app would show it. Here it says the chain is intact.</p>
+      <p>Some limits can't be overridden at all. If a bill asks for more items than are left on the purchase order, even a person can't force it through."</p>
+    </div>
+    <div class="words">Words: override, audit log, hash chain, append-only. See Parts 3A and 3H.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>9 · How it's built</h3><span class="time"><span class="pill core">core</span> 1.5 to 2 min</span></div>
+    <div class="show"><b>On screen:</b> the <b>Settings</b> page, or no screen.</div>
+    <div class="say">
+      <p>"The app has four parts.</p>
+      <p>The <b>frontend</b> is what you see in the browser. It's built with React, a popular tool for building screens.</p>
+      <p>The <b>backend</b> is the program on the server that runs the pipeline. It's written in Python with FastAPI.</p>
+      <p>The <b>database</b> stores everything: invoices, suppliers, orders, decisions, and the PDFs themselves. It's PostgreSQL, hosted by Supabase.</p>
+      <p>And <b>Gemini</b> is the AI that reads invoices.</p>
+      <p>The frontend talks to the backend through an <b>API</b>, a set of addresses the screens use to ask the server to do things, like 'process this invoice' or 'give me the dashboard numbers'."</p>
+    </div>
+    <div class="words">Words: frontend, backend, database, API, React, Python, FastAPI, PostgreSQL. See Parts 3B, 3C and 3D.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>10 · Reliable and free</h3><span class="time"><span class="pill core">core</span> 0.5 to 2 min</span></div>
+    <div class="show"><b>On screen:</b> <b>Settings</b>: point at AI usage, limits and database.</div>
+    <div class="say">
+      <p>"I designed it to cost nothing and keep working.</p>
+      <p>It uses Gemini's <b>free tier</b>, with my own limits: 30 AI calls a day, 5 a minute, and at most 2 calls per invoice. If the same file comes again, the saved result is reused. That's called a <b>cache</b>.</p>
+      <p>If Google is overloaded, the backup model and then the local parser take over. That actually happened while I was testing, and the app kept working.</p>
+      <p>It's online through <b>Render</b>, a hosting service, with the database on Supabase, both in Singapore, close to India. A free server goes to sleep when nobody uses it, so a service called <b>UptimeRobot</b> visits it every 5 minutes to keep it awake. And uploaded PDFs are saved inside the database, because the free server forgets its files whenever it restarts.</p>
+      <p>Secrets like the AI key are stored only on the server: never in the code and never in the browser."</p>
+    </div>
+    <div class="extra-note"><b>10-minute version:</b> one sentence. "It runs entirely on free services, with limits so the cost can never grow, and a backup reader if Google's AI is busy."</div>
+    <div class="words">Words: free tier, rate limit, cache, hosting, Render, UptimeRobot, secret. See Parts 3F, 3H and 3I.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>11 · Testing</h3><span class="time"><span class="pill extra">20-min</span> 1 min</span></div>
+    <div class="say">
+      <p>"I tested it with <b>automated tests</b>, which are code that checks the code. There are 292 tests for the backend, 28 for the screens, and 23 browser tests where a robot browser clicks through the real app like a user would, at phone, tablet and desktop sizes. The demo invoices are built around real problems: duplicates, scans, price differences, split orders and over-billing."</p>
+    </div>
+    <div class="words">Words: test, unit test, browser test, edge case. See Part 3J.</div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>12 · What's next, and closing</h3><span class="time"><span class="pill core">core</span> 0.5 to 1 min</span></div>
+    <div class="say">
+      <p>"Next, I'd make it read invoices straight from an email inbox instead of uploading them, and check <b>goods receipts</b>, proof that the goods actually arrived. That's called a <b>three-way match</b>.</p>
+      <p>To sum up: InvoiceAI reads invoices with AI, decides with clear rules, gives unclear cases to people, and records everything. Thank you. I'm happy to answer questions."</p>
+    </div>
+    <div class="words">Words: goods receipt, three-way match. See Part 3A.</div>
+  </div>
+
+  <h3>If they ask to see the code</h3>
+  <p class="small">You don't need to read code aloud. Just know where each part lives:</p>
+  <table class="small">
+    <tr><th>Folder or file</th><th>What's inside</th></tr>
+    <tr><td><code>backend/app/pipeline/runner.py</code></td><td>Runs the stages in order and saves an event for each one</td></tr>
+    <tr><td><code>backend/app/extraction/</code></td><td>The reading part:<br><code>ocr.py</code> reads scans.<br><code>gemini_client.py</code> asks Gemini.<br><code>local_parser.py</code> is our own reader.<br><code>grounding.py</code> finds each value on the page.</td></tr>
+    <tr><td><code>backend/app/rules/</code></td><td>The checks, one file each:<br><code>vendor.py</code>, <code>po_match.py</code>, <code>duplicates.py</code>, <code>financial.py</code>.<br><code>decision.py</code> applies "worst result wins".<br><code>allocation.py</code> takes quantities off a purchase order safely.</td></tr>
+    <tr><td><code>backend/app/audit.py</code></td><td>The audit diary with its fingerprint chain</td></tr>
+    <tr><td><code>backend/app/imports.py</code></td><td>Reading and checking the uploaded spreadsheet</td></tr>
+    <tr><td><code>backend/app/api/</code></td><td>The API addresses the screens use</td></tr>
+    <tr><td><code>frontend/src/pages/</code></td><td>One file per screen: <code>Upload</code>, <code>Run</code>, <code>InvoiceDetail</code>, <code>Overview</code> and the others</td></tr>
+    <tr><td><code>backend/tests/</code>, <code>frontend/e2e/</code></td><td>The automated tests</td></tr>
+  </table>
+</section>
+
+<!-- ============================== PART 3 ============================== -->
+<section class="part">
+  <h2>Part 3 · The dictionary: every technical word, simply</h2>
+  <p>Each word has a simple meaning, often with an everyday comparison, and where you'll find it in InvoiceAI.</p>
+
+  <h3>3A · Business words</h3>
+  <table>
+    <tr><th>Word</th><th>Simple meaning</th><th>In InvoiceAI</th></tr>
+    <tr><td class="term">Invoice</td><td>A bill. A seller sends it after supplying goods or a service. It lists what was supplied, the prices, the tax and the total to pay.</td><td class="where">The PDF you upload. Everything in the app is about checking invoices.</td></tr>
+    <tr><td class="term">Vendor / supplier</td><td>The company that sends the invoice and wants to be paid.</td><td class="where">Marigold Packaging, Tarang Cold Chain, Sunvale Spices, Orbit Facility Services</td></tr>
+    <tr><td class="term">Buyer</td><td>The company that receives the invoice and pays it.</td><td class="where">Kestrel Foods (video kit); Larkspur Retail (demo data)</td></tr>
+    <tr><td class="term">Purchase order (PO)</td><td>The buyer's written order, made <i>before</i> buying: what, how many, at what price, from whom. Like a written agreement. A correct invoice matches a PO.</td><td class="where">For example <code>PO-KF-1001</code>. Uploaded in the spreadsheet; shown on the Purchase orders page.</td></tr>
+    <tr><td class="term">PO line</td><td>One row on a purchase order: one item with its quantity and price.</td><td class="where">"40 rolls of labels at ₹1,250 each"</td></tr>
+    <tr><td class="term">Item code (SKU)</td><td>A short code that identifies a product, like a roll number for an item. SKU means Stock Keeping Unit.</td><td class="where"><code>MG-LBL-FR</code>. Used to match invoice lines to PO lines.</td></tr>
+    <tr><td class="term">Quantity, unit price, line amount</td><td>How many; the price of one; quantity × unit price.</td><td class="where">40 × ₹1,250 = ₹50,000</td></tr>
+    <tr><td class="term">Subtotal</td><td>The total of all items before tax.</td><td class="where">Checked: all lines must add up to it.</td></tr>
+    <tr><td class="term">GST</td><td>Goods and Services Tax: India's tax on sales.</td><td class="where">18% on the sample invoices</td></tr>
+    <tr><td class="term">CGST + SGST, IGST</td><td>Inside one state, GST is split in half: Central GST and State GST (9% + 9%). Between two states, it's one Integrated GST (18%).</td><td class="where">Marigold (same state as the buyer) shows CGST + SGST. Tarang (another state) shows IGST.</td></tr>
+    <tr><td class="term">Grand total</td><td>Subtotal plus tax: the amount to pay.</td><td class="where">Checked against the lines and the tax.</td></tr>
+    <tr><td class="term">Currency</td><td>The type of money: INR (₹), USD ($), EUR (€).</td><td class="where">The invoice currency must match the PO and the supplier.</td></tr>
+    <tr><td class="term">Tolerance</td><td>The allowed difference between the agreed price and the billed price. 2% means a ₹100 item may be billed up to ₹102.</td><td class="where">Set per PO; the demo uses 2%. Above it, the invoice goes to Needs review.</td></tr>
+    <tr><td class="term">Procurement</td><td>A company's buying process: choosing suppliers, placing orders, receiving goods.</td><td class="where">The "Procurement data" page</td></tr>
+    <tr><td class="term">Vendor master</td><td>The company's official list of suppliers, with their tax IDs and whether they're allowed.</td><td class="where">The Vendors sheet in the spreadsheet, and the Vendors page</td></tr>
+    <tr><td class="term">Blocked vendor</td><td>A supplier the company has stopped working with. Their bills must not be paid.</td><td class="where">Sunvale: Rejected</td></tr>
+    <tr><td class="term">Tax ID / GSTIN</td><td>A company's government registration number. No two companies share one, so it's the safest way to identify a supplier. GSTIN is India's 15-character version.</td><td class="where"><code>27DEMOK0101K1Z3</code>. Every ID in the project contains "DEMO", so it can't be real.</td></tr>
+    <tr><td class="term">Accounts payable (AP)</td><td>The team, or process, that pays the company's bills.</td><td class="where">The people InvoiceAI is built for</td></tr>
+    <tr><td class="term">Duplicate invoice</td><td>The same bill received twice. Paying it twice loses money.</td><td class="where">File 4: Rejected</td></tr>
+    <tr><td class="term">Over-billing</td><td>Billing more than was ordered.</td><td class="where">The "Split PO, over-billed" sample</td></tr>
+    <tr><td class="term">Split PO (partial billing)</td><td>One order paid through several bills, for example goods delivered in two shipments. That's normal, as long as the total stays within the order.</td><td class="where">The "Split PO" samples</td></tr>
+    <tr><td class="term">PO balance</td><td>What's left on an order after the earlier bills.</td><td class="where">The Purchase orders page</td></tr>
+    <tr><td class="term">Goods receipt</td><td>A record that the ordered goods actually arrived.</td><td class="where">Not in the app yet: future work</td></tr>
+    <tr><td class="term">Two-way / three-way match</td><td>Two-way: check the invoice against the PO. Three-way: also check it against the goods receipt.</td><td class="where">InvoiceAI does the two-way match today.</td></tr>
+    <tr><td class="term">Override</td><td>A person deliberately approving something the rules flagged, and writing down why.</td><td class="where">On the invoice page, when approving a flagged invoice</td></tr>
+    <tr><td class="term">Audit / auditor</td><td>An audit is an official check of a company's accounts. Auditors are the people who do it, and they need records of who did what.</td><td class="where">The Audit page</td></tr>
+    <tr><td class="term">Synthetic data</td><td>Made-up data that looks real. Used for safety and privacy.</td><td class="where">Every invoice, supplier and order in the project</td></tr>
+    <tr><td class="term">Lookalike-vendor fraud</td><td>A trick where a fake company uses a name very close to a real supplier's to get paid.</td><td class="where">A similar name never counts as a match; it goes to a person.</td></tr>
+    <tr><td class="term">ERP</td><td>Enterprise Resource Planning: the big software companies use for accounts and orders, such as SAP, Tally or Zoho Books.</td><td class="where">A future version could connect to one.</td></tr>
+  </table>
+
+  <h3>3B · Internet and web basics</h3>
+  <table>
+    <tr><th>Word</th><th>Simple meaning</th><th>In InvoiceAI</th></tr>
+    <tr><td class="term">Web app</td><td>A program you use inside a web browser, like Gmail. A website mostly shows information; a web app lets you do things.</td><td class="where">InvoiceAI is a web app.</td></tr>
+    <tr><td class="term">Browser</td><td>The program for opening websites: Chrome, Safari, Edge.</td><td class="where">Where the screens run</td></tr>
+    <tr><td class="term">URL / link</td><td>The address of a page on the internet.</td><td class="where"><code>https://invoiceai-6vhn.onrender.com</code></td></tr>
+    <tr><td class="term">Server</td><td>A computer that's always on and connected to the internet, waiting to answer requests.</td><td class="where">Render runs our server.</td></tr>
+    <tr><td class="term">Client</td><td>The side that asks for things: your browser.</td><td class="where"></td></tr>
+    <tr><td class="term">Request / response</td><td>The browser asks (request), the server answers (response). Like ordering at a counter and getting your food.</td><td class="where">Every click that needs data</td></tr>
+    <tr><td class="term">HTTP / HTTPS</td><td>The language browsers and servers use to talk. HTTPS is the secure, encrypted version (the padlock in the address bar).</td><td class="where">Our link uses HTTPS.</td></tr>
+    <tr><td class="term">Status code</td><td>A number in every response that says how it went: <b>200</b> means OK, <b>404</b> means not found, <b>503</b> means the server is too busy.</td><td class="where">Gemini sent 503 when Google was overloaded.</td></tr>
+    <tr><td class="term">Localhost</td><td>"This computer." Running an app on your own laptop instead of the internet.</td><td class="where">The laptop version runs at <code>localhost:8000</code>.</td></tr>
+    <tr><td class="term">Cookie / session</td><td>A cookie is a small note a website saves in your browser to remember you. A session is the period the site remembers you.</td><td class="where">Remembers your reviewer name. It's digitally signed, so it can't be faked.</td></tr>
+  </table>
+
+  <h3>3C · The parts of the app (software words)</h3>
+  <table>
+    <tr><th>Word</th><th>Simple meaning</th><th>In InvoiceAI</th></tr>
+    <tr><td class="term">Code / programming language</td><td>Code is instructions for a computer, written in a language it understands, such as Python or JavaScript.</td><td class="where"></td></tr>
+    <tr><td class="term">Frontend</td><td>Everything you see and click in the browser. Like a shop's counter and display.</td><td class="where">Dashboard, Upload, live pipeline, invoice pages</td></tr>
+    <tr><td class="term">Backend</td><td>The program on the server that does the real work (reading, checking, saving). Like the shop's back room. You never see it directly.</td><td class="where">Runs the pipeline and the rules</td></tr>
+    <tr><td class="term">Database</td><td>An organised, safe store of information. Like a filing cabinet with labelled drawers.</td><td class="where">Stores invoices, suppliers, orders, decisions and PDFs</td></tr>
+    <tr><td class="term">API</td><td>Application Programming Interface: the "menu" of requests the frontend can make to the backend. Like a waiter carrying your order to the kitchen and bringing back the food.</td><td class="where">For example "process this invoice" or "give me the dashboard"</td></tr>
+    <tr><td class="term">Endpoint</td><td>One item on that menu: an address such as <code>/api/invoices/upload</code>.</td><td class="where"></td></tr>
+    <tr><td class="term">JSON</td><td>A simple text format for sending data as labels and values: <code>{"total": "184906.00"}</code>.</td><td class="where">What the backend sends to the screens, and the form Gemini fills in</td></tr>
+    <tr><td class="term">Library</td><td>Ready-made code someone else wrote that you can reuse. Like using a calculator instead of building one.</td><td class="where">PyMuPDF (PDFs), Tesseract (OCR), openpyxl (Excel)</td></tr>
+    <tr><td class="term">Framework</td><td>A bigger ready-made foundation that gives an app its structure. Like the frame of a house.</td><td class="where">FastAPI (backend), React (frontend)</td></tr>
+    <tr><td class="term">Open source</td><td>Code anyone can see and use for free.</td><td class="where">Almost every tool used here</td></tr>
+    <tr><td class="term">Python</td><td>A popular, easy-to-read programming language, very strong for AI and data work.</td><td class="where">The backend</td></tr>
+    <tr><td class="term">JavaScript / TypeScript</td><td>JavaScript is the language of web pages. TypeScript adds labels (types) saying what kind of value something is, which catches mistakes before the code runs.</td><td class="where">The frontend</td></tr>
+    <tr><td class="term">React</td><td>A popular tool for building screens out of reusable pieces called components.</td><td class="where">Every screen</td></tr>
+    <tr><td class="term">Component</td><td>One reusable piece of a screen: a button, a card, a table.</td><td class="where">For example the pipeline flow and the batch board</td></tr>
+    <tr><td class="term">CSS / Tailwind CSS</td><td>CSS is the styling language of the web (colours, sizes, spacing). Tailwind is a quick way of writing it.</td><td class="where">The app's look</td></tr>
+    <tr><td class="term">Vite</td><td>A tool that packs the frontend code into small files that load quickly in a browser.</td><td class="where">Builds the frontend</td></tr>
+    <tr><td class="term">FastAPI</td><td>A Python framework for building APIs quickly and safely.</td><td class="where">The backend's API</td></tr>
+    <tr><td class="term">Uvicorn</td><td>The program that runs the FastAPI app and listens for requests.</td><td class="where">Starts the server</td></tr>
+    <tr><td class="term">Pydantic</td><td>A Python library that checks data has the right shape and types.</td><td class="where">Checks Gemini's answer fits the form</td></tr>
+    <tr><td class="term">Recharts</td><td>A library for drawing charts.</td><td class="where">Dashboard and Analytics charts</td></tr>
+    <tr><td class="term">TanStack Query</td><td>A library that fetches data from the backend and keeps it fresh on screen.</td><td class="where">Loads lists and refreshes them</td></tr>
+  </table>
+
+  <h3>3D · Data and the database</h3>
+  <table>
+    <tr><th>Word</th><th>Simple meaning</th><th>In InvoiceAI</th></tr>
+    <tr><td class="term">Table, row, column</td><td>A database keeps data in tables, like Excel sheets. Each row is one record (one invoice); each column is one detail (total, date).</td><td class="where">Tables for invoices, suppliers, POs, PO lines, runs, events, audit log, datasets and stored PDFs</td></tr>
+    <tr><td class="term">SQL</td><td>The language for asking a database questions, such as "find all invoices over ₹1 lakh".</td><td class="where">Used behind the scenes</td></tr>
+    <tr><td class="term">PostgreSQL</td><td>A powerful, free, reliable database used by real companies.</td><td class="where">The live app's database, on Supabase</td></tr>
+    <tr><td class="term">SQLite</td><td>A small database stored in one file, good for a laptop.</td><td class="where">The laptop version and the tests</td></tr>
+    <tr><td class="term">ORM / SQLAlchemy</td><td>A translator that lets Python code work with database rows as normal Python objects, so we don't write SQL by hand.</td><td class="where">All database access</td></tr>
+    <tr><td class="term">Transaction</td><td>A group of changes saved together as one unit: all or nothing.</td><td class="where">Spreadsheet uploads and decisions</td></tr>
+    <tr><td class="term">Rollback</td><td>Undoing a transaction if any part fails, so nothing is left half-done.</td><td class="where">One bad spreadsheet row means nothing is saved.</td></tr>
+    <tr><td class="term">Atomic</td><td>Happens completely or not at all, with nothing able to sneak in between.</td><td class="where">Taking quantities off a PO</td></tr>
+    <tr><td class="term">Race condition</td><td>A problem when two things happen at the same moment and interfere. Like two people booking the last train seat at the same second.</td><td class="where">Two invoices claiming the last items on a PO: prevented with an atomic update</td></tr>
+    <tr><td class="term">Cache</td><td>A saved copy of an earlier answer, reused to save time and cost. Like remembering an answer instead of asking again.</td><td class="where">Gemini's reading of a file is saved and reused.</td></tr>
+    <tr><td class="term">Hash / SHA-256 (fingerprint)</td><td>A long code calculated from every byte of a file. The same file always gives the same code; change one dot and the code is completely different. Like a fingerprint for files.</td><td class="where">Duplicate detection, and the audit chain</td></tr>
+    <tr><td class="term">Decimal vs float</td><td>Computers normally store numbers in a way (float) that can't hold 0.1 exactly, so 0.1 + 0.2 = 0.30000000000000004. Decimal stores numbers exactly, which money needs.</td><td class="where">All money maths uses Decimal.</td></tr>
+    <tr><td class="term">Excel workbook (.xlsx), sheet</td><td>An Excel file. A sheet is one tab inside it.</td><td class="where"><code>Kestrel Foods.xlsx</code> has 3 sheets.</td></tr>
+    <tr><td class="term">CSV</td><td>A simple spreadsheet saved as plain text, with commas between values.</td><td class="where">An optional way to add extra rows</td></tr>
+    <tr><td class="term">openpyxl</td><td>A Python library that reads Excel files.</td><td class="where">Reads the uploaded spreadsheet</td></tr>
+    <tr><td class="term">Validation</td><td>Checking data is correct before accepting it.</td><td class="where">Every spreadsheet row, and every Gemini answer</td></tr>
+    <tr><td class="term">Dataset</td><td>One company's full set of records (suppliers and orders) inside the app.</td><td class="where">"Demo company", "Kestrel Foods"</td></tr>
+    <tr><td class="term">Template</td><td>An empty, correctly laid-out file to fill in.</td><td class="where">Downloadable from the Upload page</td></tr>
+  </table>
+
+  <h3>3E · Reading documents</h3>
+  <table>
+    <tr><th>Word</th><th>Simple meaning</th><th>In InvoiceAI</th></tr>
+    <tr><td class="term">PDF</td><td>A file format that looks the same on every device. Most bills are PDFs.</td><td class="where">What you upload</td></tr>
+    <tr><td class="term">Text layer</td><td>Real letters stored inside a PDF that you can select and copy. PDFs made by billing software have one.</td><td class="where">Read directly, in milliseconds</td></tr>
+    <tr><td class="term">PyMuPDF</td><td>A Python library that opens PDFs and reads their text and the position of every word.</td><td class="where">Reading text, and highlighting values on the page</td></tr>
+    <tr><td class="term">Scan, image, pixel</td><td>A scan is a photo of paper saved as a PDF. An image is made of tiny coloured dots called pixels, with no letters inside.</td><td class="where">File 5, and samples 6 and 7</td></tr>
+    <tr><td class="term">OCR</td><td>Optical Character Recognition: software that looks at a picture and recognises the letters and numbers, turning it into real text.</td><td class="where">Used only for scans</td></tr>
+    <tr><td class="term">Tesseract</td><td>A free, open-source OCR program.</td><td class="where">Our OCR engine</td></tr>
+    <tr><td class="term">DPI</td><td>Dots per inch: how detailed an image is. More dots means sharper, but slower to read.</td><td class="where">We use 200 DPI: sharp enough, and faster than 300.</td></tr>
+    <tr><td class="term">Deskew</td><td>Straightening a slightly tilted scan.</td><td class="where">Done before OCR</td></tr>
+    <tr><td class="term">Confidence</td><td>How sure the OCR is about each word, as a percentage.</td><td class="where">For example "94.8% mean confidence"</td></tr>
+    <tr><td class="term">Pillow, NumPy</td><td>Python libraries for working with images, and with numbers.</td><td class="where">Used to clean and straighten scans</td></tr>
+  </table>
+
+  <h3>3F · AI words</h3>
+  <table>
+    <tr><th>Word</th><th>Simple meaning</th><th>In InvoiceAI</th></tr>
+    <tr><td class="term">AI</td><td>Artificial Intelligence: programs that do tasks that normally need human thinking, like reading and understanding language.</td><td class="where"></td></tr>
+    <tr><td class="term">Model</td><td>One trained AI program. Different models have different strengths and speeds.</td><td class="where">Gemini 3.6 Flash, Gemini 3.5 Flash</td></tr>
+    <tr><td class="term">LLM</td><td>Large Language Model: an AI trained on huge amounts of text, so it can read and write language. ChatGPT, Claude and Gemini are LLMs.</td><td class="where">Gemini reads the invoice.</td></tr>
+    <tr><td class="term">Gemini, "Flash"</td><td>Gemini is Google's family of AI models. The "Flash" versions are the fast, cheaper ones.</td><td class="where">Main reader 3.6 Flash; backup 3.5 Flash</td></tr>
+    <tr><td class="term">API key</td><td>A secret password that lets our app use Gemini. Anyone who has it can use the account.</td><td class="where">Kept only on the server</td></tr>
+    <tr><td class="term">SDK</td><td>A ready-made code kit a company provides for using its service.</td><td class="where"><code>google-genai</code>, Google's kit for Gemini</td></tr>
+    <tr><td class="term">Prompt / instruction</td><td>The written instructions given to the AI.</td><td class="where">"Extract this invoice. Copy values exactly as printed."</td></tr>
+    <tr><td class="term">Structured output / schema</td><td>Asking the AI to fill in a fixed form (exact fields and types) instead of writing free text. An answer that doesn't fit the form is rejected.</td><td class="where">Gemini returns JSON that must fit our form.</td></tr>
+    <tr><td class="term">Extraction, field</td><td>Pulling specific details (fields) out of a document: supplier, invoice number, dates, items, totals.</td><td class="where">Step 2 of the pipeline</td></tr>
+    <tr><td class="term">Hallucination</td><td>When an AI confidently says something that isn't true, or isn't there.</td><td class="where">Caught by the evidence check</td></tr>
+    <tr><td class="term">Grounding / evidence score</td><td>Checking each AI answer really appears on the document. The score, from 0 to 100, says how much was found.</td><td class="where">100 means every value was found on the page.</td></tr>
+    <tr><td class="term">Reconcile</td><td>Checking numbers agree: quantity × price = amount, the items add up to the subtotal, and subtotal + tax = total.</td><td class="where">Done on every invoice</td></tr>
+    <tr><td class="term">Local parser</td><td>Our own simple reader with no AI. It finds details using patterns, like "the number after <i>Invoice No.</i>". Free and always available, but less flexible.</td><td class="where">The last fallback, always labelled on screen</td></tr>
+    <tr><td class="term">Pattern (regular expression)</td><td>A rule for finding text with a certain shape, for example "PO-" followed by digits.</td><td class="where">Used by the local parser</td></tr>
+    <tr><td class="term">Fuzzy matching</td><td>Measuring how similar two pieces of text are, from 0 to 100 ("Supply" vs "Supplies").</td><td class="where">Only suggests a supplier; never confirms one</td></tr>
+    <tr><td class="term">Fallback / backup</td><td>A plan B that takes over automatically when plan A fails.</td><td class="where">Main model → backup model → local parser</td></tr>
+    <tr><td class="term">Overloaded, timeout, retry</td><td>Overloaded: the service is too busy. Timeout: no answer within the time limit. Retry: trying again.</td><td class="where">Instead of retrying a busy model, we give the backup model one try.</td></tr>
+    <tr><td class="term">Rate limit</td><td>A cap on how often something may happen.</td><td class="where">30 AI calls a day, 5 a minute</td></tr>
+    <tr><td class="term">Quota</td><td>The amount of a service you're allowed to use.</td><td class="where">Google's free-tier limits</td></tr>
+    <tr><td class="term">Queue</td><td>A waiting line.</td><td class="where">If this minute's 5 AI calls are used up, the next one waits its turn.</td></tr>
+    <tr><td class="term">Free tier</td><td>The free level of a service, with limits.</td><td class="where">Gemini, Render, Supabase, UptimeRobot</td></tr>
+  </table>
+
+  <h3>3G · Pipeline words</h3>
+  <table>
+    <tr><th>Word</th><th>Simple meaning</th><th>In InvoiceAI</th></tr>
+    <tr><td class="term">Process / workflow</td><td>A series of steps that gets a job done.</td><td class="where"></td></tr>
+    <tr><td class="term">Pipeline</td><td>A process where each step's output feeds the next, like an assembly line in a factory.</td><td class="where">Read → Extract → Check → Decide</td></tr>
+    <tr><td class="term">Stage, phase</td><td>A stage is one step. A phase is a group of stages.</td><td class="where">9 stages in 4 phases</td></tr>
+    <tr><td class="term">Run</td><td>One trip of an invoice through the pipeline.</td><td class="where">Every upload starts a run.</td></tr>
+    <tr><td class="term">Event, event log</td><td>An event is a small saved message for each moment, like "OCR started" or "OCR finished: 112 words". The event log is the list of them.</td><td class="where">Shown under the pipeline; rebuilds the page after a refresh</td></tr>
+    <tr><td class="term">Streaming (SSE)</td><td>The server pushes each update to the browser the moment it happens. SSE means Server-Sent Events.</td><td class="where">How the live pipeline page updates</td></tr>
+    <tr><td class="term">Polling</td><td>The browser asking "anything new?" every few seconds. It's the backup if streaming is blocked.</td><td class="where"></td></tr>
+    <tr><td class="term">Background worker</td><td>The part of the backend that processes invoices behind the scenes, so the screens stay quick.</td><td class="where"></td></tr>
+    <tr><td class="term">Rule / check</td><td>One specific test written in code. Each gives a result: pass, note, needs review, or reject.</td><td class="where">22 checks on the happy path</td></tr>
+    <tr><td class="term">Decision / outcome</td><td>The final result: Approved, Needs review or Rejected. It's Failed if the file can't be processed at all.</td><td class="where">The worst rule result wins.</td></tr>
+    <tr><td class="term">Exception</td><td>A problem found on an invoice that someone needs to resolve.</td><td class="where">The Exceptions page</td></tr>
+    <tr><td class="term">Correction</td><td>A person fixing a value the reader got wrong. Everything is then checked again.</td><td class="where">For example typing a smudged invoice number</td></tr>
+    <tr><td class="term">Batch</td><td>A group of items handled together.</td><td class="where">Up to 12 PDFs at once</td></tr>
+  </table>
+
+  <h3>3H · Safety and trust</h3>
+  <table>
+    <tr><th>Word</th><th>Simple meaning</th><th>In InvoiceAI</th></tr>
+    <tr><td class="term">Secret, environment variable</td><td>A secret is a password or key. An environment variable is a setting stored on the server, outside the code.</td><td class="where">The Gemini key and database password live only in Render's settings.</td></tr>
+    <tr><td class="term">.env file, git-ignore</td><td>A .env file holds secret settings on the laptop. The git-ignore list tells Git never to upload certain files.</td><td class="where">The key never reached GitHub.</td></tr>
+    <tr><td class="term">Append-only</td><td>You can only add new entries, never change or delete old ones.</td><td class="where">The audit log</td></tr>
+    <tr><td class="term">Hash chain, tamper-evident</td><td>Each diary entry stores the fingerprint of the entry before it, like links in a chain. Changing an old entry breaks the chain, so any tampering becomes visible.</td><td class="where">The Audit page shows the chain is intact.</td></tr>
+    <tr><td class="term">Upload limits</td><td>Caps on size and speed so nobody can overload the app.</td><td class="where">PDF only, 10 MB, 20 pages, 12 uploads a minute</td></tr>
+    <tr><td class="term">Safe file reading</td><td>Excel files can be crafted to attack the program reading them. A safety library (defusedxml) blocks those tricks.</td><td class="where">Spreadsheet uploads</td></tr>
+  </table>
+
+  <h3>3I · Putting it online</h3>
+  <table>
+    <tr><th>Word</th><th>Simple meaning</th><th>In InvoiceAI</th></tr>
+    <tr><td class="term">Hosting, deployment</td><td>Hosting means putting an app on an internet server so anyone can open it with a link. Deploying means sending a new version there.</td><td class="where"></td></tr>
+    <tr><td class="term">Cloud</td><td>Computers in big data centres that you rent over the internet instead of owning.</td><td class="where">Render and Supabase</td></tr>
+    <tr><td class="term">Git, GitHub</td><td>Git keeps every saved version of the code. GitHub stores it online.</td><td class="where">The private repository <code>AthishKumar466/InvoiceAi</code></td></tr>
+    <tr><td class="term">Repository (repo)</td><td>A project's folder of code plus its full history.</td><td class="where"></td></tr>
+    <tr><td class="term">Private repository</td><td>Only you, and people you invite, can see it.</td><td class="where">Ours is private.</td></tr>
+    <tr><td class="term">Commit, push</td><td>A commit is a saved snapshot of the code with a message. A push uploads commits to GitHub.</td><td class="where"></td></tr>
+    <tr><td class="term">Branch (main)</td><td>A line of work in Git. "main" is the official version.</td><td class="where">Render deploys "main".</td></tr>
+    <tr><td class="term">SSH key</td><td>A pair of digital keys that proves your computer may push to GitHub, without typing a password.</td><td class="where">How the code was uploaded</td></tr>
+    <tr><td class="term">Render</td><td>A hosting service that runs apps.</td><td class="where">Runs InvoiceAI on the free plan, in Singapore</td></tr>
+    <tr><td class="term">Docker, image, container</td><td>Docker packs the app together with everything it needs (Python, Tesseract and so on) into an "image". A running copy is a "container". Like a lunchbox with the whole meal inside, so it works the same anywhere.</td><td class="where">Render builds our Docker image.</td></tr>
+    <tr><td class="term">Build</td><td>Turning source code into a ready-to-run package.</td><td class="where">Takes about 5 to 10 minutes on Render</td></tr>
+    <tr><td class="term">Auto-deploy</td><td>Every push to GitHub automatically rebuilds and restarts the live app.</td><td class="where">How the OCR speed-up went live</td></tr>
+    <tr><td class="term">Supabase</td><td>A service that hosts PostgreSQL databases.</td><td class="where">Our database, in Singapore</td></tr>
+    <tr><td class="term">Region</td><td>Where in the world the servers physically are. Closer means faster.</td><td class="where">Both services are in Singapore, near India.</td></tr>
+    <tr><td class="term">Connection string</td><td>The address, username and password the app uses to reach the database. It's a secret.</td><td class="where">Stored on Render as <code>DATABASE_URL</code></td></tr>
+    <tr><td class="term">UptimeRobot, monitor, health check</td><td>UptimeRobot visits a page on a schedule to check the app is up; each scheduled check is a monitor. A health check is a special page that answers "I'm OK". Ours also tests the database.</td><td class="where">Every 5 minutes, at <code>/api/health/deep</code></td></tr>
+    <tr><td class="term">Uptime</td><td>How much of the time the app is working.</td><td class="where">UptimeRobot showed 100%.</td></tr>
+    <tr><td class="term">Sleep, cold start</td><td>Free servers switch off when nobody uses them. The first visitor then waits about a minute while it starts again; that wait is a cold start.</td><td class="where">Prevented by UptimeRobot</td></tr>
+    <tr><td class="term">CPU, thread, RAM</td><td>The CPU is the computer's brain that does the calculations. A thread is one line of work the CPU runs alongside others. RAM is the computer's short-term memory.</td><td class="where">The free plan gets a small CPU share and 512 MB of RAM; the app peaked at 305 MB.</td></tr>
+  </table>
+
+  <h3>3J · Testing</h3>
+  <table>
+    <tr><th>Word</th><th>Simple meaning</th><th>In InvoiceAI</th></tr>
+    <tr><td class="term">Bug</td><td>A mistake in the code that makes it behave wrongly.</td><td class="where">For example the inbox page-jump bug, found and fixed</td></tr>
+    <tr><td class="term">Automated test</td><td>Code that runs the app with known inputs and checks the results automatically.</td><td class="where">343 tests in total</td></tr>
+    <tr><td class="term">Test case</td><td>One specific situation to test, with its expected result.</td><td class="where">"Blocked supplier → Rejected"</td></tr>
+    <tr><td class="term">Unit test</td><td>A test of one small piece of code on its own.</td><td class="where">Most backend tests, and the 28 frontend tests</td></tr>
+    <tr><td class="term">End-to-end (browser) test</td><td>A robot browser uses the real app like a person: clicking, uploading, checking the screens.</td><td class="where">23 Playwright tests</td></tr>
+    <tr><td class="term">pytest, Vitest, Playwright</td><td>The testing tools: pytest for Python, Vitest for the frontend code, Playwright for robot-browser tests.</td><td class="where"></td></tr>
+    <tr><td class="term">Happy path</td><td>The normal case where everything is correct.</td><td class="where">Marigold → Approved</td></tr>
+    <tr><td class="term">Edge case</td><td>An unusual or tricky situation: duplicates, scans, wrong prices, blocked suppliers, broken files.</td><td class="where">The sample invoices and the video kit</td></tr>
+    <tr><td class="term">Regression</td><td>When a change breaks something that used to work. Tests catch it.</td><td class="where"></td></tr>
+  </table>
+</section>
+
+<!-- ============================== PART 4 ============================== -->
+<section class="part">
+  <h2>Part 4 · Questions they may ask</h2>
+  <p>Short, simple answers. Say them in your own words.</p>
+
+  <h3>About the idea</h3>
+  <table class="qa">
+    <tr><td>Why is this problem important?</td><td>Companies handle hundreds or thousands of bills a month. Checking by hand is slow, and mistakes lose real money: double payments, overcharges, fake suppliers.</td></tr>
+    <tr><td>Who would use it?</td><td>The accounts payable team: the people who pay a company's bills.</td></tr>
+    <tr><td>Why three outcomes, not just yes or no?</td><td>Some bills are clearly fine and some are clearly wrong, but some need human judgement. Guessing on unclear cases is exactly how mistakes happen, so those go to a person.</td></tr>
+  </table>
+
+  <h3>About the AI</h3>
+  <table class="qa">
+    <tr><td>Why not let the AI decide?</td><td>AI can be wrong and can't always explain itself. Payment decisions must be exact, explainable and repeatable, so fixed rules decide and the AI only reads.</td></tr>
+    <tr><td>How do you know the AI read correctly?</td><td>Every value it reads is searched for on the actual page (the evidence score), and the numbers must add up. A value that isn't on the page, or doesn't add up, sends the bill to a person.</td></tr>
+    <tr><td>What if Gemini is down or busy?</td><td>A backup model gets one try, then our own local parser reads it. The screen labels who read it. This really happened during testing, and the app kept working.</td></tr>
+    <tr><td>Why Gemini?</td><td>It has a free tier, the Flash models are fast, it reads documents well, and it can answer by filling in a fixed form (structured output).</td></tr>
+    <tr><td>Does the AI see the company's records?</td><td>No. It only sees the invoice. Supplier lists and purchase orders never go to Gemini.</td></tr>
+    <tr><td>What about privacy?</td><td>Google's free tier may use what's sent to improve its products, so only made-up invoices are used. A real company would use a paid tier that keeps data private.</td></tr>
+  </table>
+
+  <h3>About the rules</h3>
+  <table class="qa">
+    <tr><td>Why 2%?</td><td>It's a demo setting, not an official standard. Each purchase order can have its own tolerance.</td></tr>
+    <tr><td>How do you catch duplicates?</td><td>Strong signals reject the bill: an identical file fingerprint (hash), identical text, or the same supplier, number, date and amount. Weaker signals, like the same number with other details different or very similar text, send it to a person.</td></tr>
+    <tr><td>How do you stop fake suppliers with similar names?</td><td>Suppliers are matched by tax ID first, then by exact name. A similar name never counts as a match; it goes to a person, because lookalike names are a common fraud trick.</td></tr>
+    <tr><td>What happens with a scanned invoice?</td><td>There's no text inside, so the app straightens and cleans the image, reads it with OCR (Tesseract), then runs the same steps. Anything it can't read clearly goes to review instead of being guessed.</td></tr>
+    <tr><td>Can a person override everything?</td><td>No. A person can approve a flagged price with a written reason, but can't bill more items than are left on the purchase order.</td></tr>
+    <tr><td>What if two bills arrive at the same moment for the last items on an order?</td><td>The app takes items off the order with one atomic database update ("only if enough is left"), so only one of them can succeed.</td></tr>
+    <tr><td>Why exact decimals?</td><td>Normal computer numbers can't store some amounts exactly (0.1 + 0.2 isn't exactly 0.3). Money must be exact, so every calculation uses Decimal.</td></tr>
+  </table>
+
+  <h3>About the technology</h3>
+  <table class="qa">
+    <tr><td>Why Python?</td><td>It's easy to read and has the best libraries for AI, PDFs, OCR and Excel.</td></tr>
+    <tr><td>Why React?</td><td>It's the most popular way to build interactive screens, and pages are built from reusable pieces.</td></tr>
+    <tr><td>Why PostgreSQL?</td><td>It's free, reliable and used by real companies. Supabase hosts it for free.</td></tr>
+    <tr><td>How does the screen update live?</td><td>The backend saves an event at every step and streams it to the browser straight away (SSE). If streaming is blocked, the page asks every few seconds instead. Because events are saved, a refresh loses nothing.</td></tr>
+    <tr><td>How did you put it online?</td><td>The code is on GitHub. Render builds it with Docker and runs it, the database is on Supabase, and UptimeRobot keeps it awake. All free, all in Singapore.</td></tr>
+    <tr><td>What problems did you face?</td><td>
+      <ul>
+        <li>One Gemini model kept timing out, so I switched to 3.6 with 3.5 as backup.</li>
+        <li>Google was overloaded, and the backup readers proved their worth.</li>
+        <li>OCR took 60 seconds on the free server, which I cut to 13.</li>
+        <li>The free server forgets files on restart, so PDFs are stored in the database.</li>
+        <li>The free server sleeps, so UptimeRobot keeps it awake.</li>
+        <li>The tests found an inbox bug where the page number jumped back, which I fixed.</li>
+      </ul></td></tr>
+    <tr><td>How would it handle 10,000 invoices a month?</td><td>The design stays the same: stages, rules, events. You'd add more background workers running in parallel, a paid AI tier with higher limits, a proper job queue, reading from an email inbox, and a connection to the company's ERP.</td></tr>
+    <tr><td>How secure is it?</td><td>Secrets are kept only on the server, uploads are limited, files are read safely, cookies are signed, and every action is recorded in a tamper-evident log. For real use I'd add proper logins with roles.</td></tr>
+  </table>
+
+  <h3>About you</h3>
+  <table class="qa">
+    <tr><td>How did you build this in a week?</td><td><b>Answer honestly.</b> For example: "I used an AI coding assistant to write much of the code quickly. I decided what the product should do, set the limits (free services only, no real data), checked and tested the results, and deployed it. Using AI tools well is part of an AI solutions role." <b>Change this so it's exactly true for you.</b></td></tr>
+    <tr><td>What did you learn?</td><td>Some ideas to make your own: AI is great at reading but needs checking; plan for things failing (backups, limits); money decisions need clear rules; testing finds problems you'd never spot by clicking around.</td></tr>
+    <tr><td>What was the hardest part?</td><td>A good honest answer: making it reliable on free services, when the AI was overloaded, the server slept, and OCR was slow on a tiny CPU.</td></tr>
+    <tr><td>A question you can't answer</td><td>Be honest: "I'm not sure about that detail. My understanding is … and I'd check and come back to you." Interviewers respect honesty more than guessing.</td></tr>
+  </table>
+</section>
+
+<!-- ============================== PART 5 ============================== -->
+<section class="part">
+  <h2>Part 5 · Numbers to remember</h2>
+  <table>
+    <tr><th>Number</th><th>What it is</th></tr>
+    <tr><td><b>4 phases, 9 stages</b></td><td>Read (file check, text layer, OCR), Extract (who is reading), Check (vendor, purchase order, duplicates, money), Decide</td></tr>
+    <tr><td><b>22</b></td><td>Checks the happy-path invoice passes</td></tr>
+    <tr><td><b>3 outcomes</b></td><td>Approved, Needs review, Rejected (plus Failed for broken files)</td></tr>
+    <tr><td><b>2%</b></td><td>The default price tolerance (a demo setting)</td></tr>
+    <tr><td><b>3 readers</b></td><td>Gemini 3.6 Flash (main), Gemini 3.5 Flash (backup), local parser (last resort)</td></tr>
+    <tr><td><b>30 a day, 5 a minute, 2 per invoice</b></td><td>The AI call limits</td></tr>
+    <tr><td><b>10 MB, 20 pages</b></td><td>The largest PDF accepted</td></tr>
+    <tr><td><b>12</b></td><td>PDFs per batch upload, and uploads per minute</td></tr>
+    <tr><td><b>20 and 10</b></td><td>Demo invoices on the dashboard; prepared sample scenarios</td></tr>
+    <tr><td><b>1 + 5</b></td><td>Video kit: 1 spreadsheet (4 suppliers, 4 orders) + 5 invoices</td></tr>
+    <tr><td><b>292 + 28 + 23 = 343</b></td><td>Backend tests + frontend tests + browser tests</td></tr>
+    <tr><td><b>60 s → 13 s</b></td><td>OCR time for a scanned page on the free server, before and after the fix</td></tr>
+    <tr><td><b>305 MB of 512 MB</b></td><td>The app's peak memory use on the free server</td></tr>
+    <tr><td><b>5 minutes</b></td><td>How often UptimeRobot visits the app</td></tr>
+    <tr><td><b>Singapore</b></td><td>Where the server and database are</td></tr>
+    <tr><td><b>₹0</b></td><td>The monthly running cost</td></tr>
+  </table>
+
+  <h2 style="margin-top:22px">Part 6 · If something goes wrong in the live demo</h2>
+  <div class="box warn">
+    <h4>30 minutes before</h4>
+    <ul>
+      <li>Open the link. This wakes the server if it was asleep.</li>
+      <li><b>Settings → Test AI connection.</b> Then <b>Settings → Reset demo data.</b></li>
+      <li>Open the <code>demo_video_kit</code> folder in Finder.</li>
+      <li>Keep your recorded 5-minute video ready as a backup.</li>
+    </ul>
+  </div>
+  <table>
+    <tr><th>If this happens</th><th>Do this</th><th>Say this</th></tr>
+    <tr><td>It says Gemini is overloaded, and the local parser reads the invoice</td><td>Carry on. It's a feature, not a failure.</td><td>"Google's free AI is busy right now. You can see the backup tried, and my own parser took over. The rules don't change, so the decision is just as safe."</td></tr>
+    <tr><td>The page takes about a minute to open</td><td>Wait and keep talking.</td><td>"The free server was asleep and is starting up."</td></tr>
+    <tr><td>The scanned invoice is slow</td><td>Keep talking.</td><td>Explain OCR while it runs.</td></tr>
+    <tr><td>Dragging files doesn't work</td><td>Click <b>browse your files</b>, or use the <b>Run</b> buttons under Sample invoices.</td><td>"Let me use one of the prepared samples."</td></tr>
+    <tr><td>You click the wrong thing</td><td>Go back calmly.</td><td>Nothing; it's fine.</td></tr>
+    <tr><td>The internet stops working</td><td>Play your recorded video.</td><td>"Let me show you the recording I made of the same flow."</td></tr>
+  </table>
+  <p class="muted small">After the interview, go to <b>Settings → Reset demo data</b> so the app is clean for the next person.</p>
+</section>
+
+</body>
+</html>
